@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusOne · Smart University Service Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .code-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 shadow-2xl border border-slate-700 flex items-center gap-3 transition-all">
+    <span id="toastIcon" class="text-emerald-400 font-bold text-lg">✓</span>
+    <span id="toastMessage" class="text-sm font-medium">Action completed.</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md">
+          C1
+        </div>
+        <div>
+          <h1 id="appHeaderTitle" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            CampusOne · Smart University Service Portal
+          </h1>
+          <p id="appHeaderSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+            Everyday Campus Navigation, Lab Access, Room Booking &amp; Priority Helpdesk
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="modelStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+          <span id="modelStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="modelStatusText">Initializing Portal...</span>
+        </span>
+        <button id="themeToggleBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+          🌓 Theme
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-View Navigation Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto">
+      <nav class="flex space-x-2 pb-2.5" aria-label="Portal Sections">
+        <button type="button" data-tab="desk" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap transition">
+          🏠 Campus Helpdesk
+        </button>
+        <button type="button" data-tab="map" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          🗺️ Campus Map &amp; Directions
+        </button>
+        <button type="button" data-tab="kb" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          🎓 Academic Rules &amp; Access
+        </button>
+        <button type="button" data-tab="csp" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          📅 Room &amp; Group Timetable
+        </button>
+        <button type="button" data-tab="ann" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          ⚡ Smart Priority Estimator
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: EVERYDAY CAMPUS HELPDESK (SERVICE PORTAL)                   -->
+    <!-- =================================================================== -->
+    <section id="tab-desk" class="tab-panel space-y-6">
+      <!-- Top Welcome & Quick Sample Scenarios -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              How can we help you on campus today?
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Switch campus profile, try a one-click scenario, or fill out your own request below.
+            </p>
+          </div>
+          <!-- Quick Campus Profile Switcher -->
+          <div id="quickProfilesContainer" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="presetButtonsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Main Grid: Everyday Request Card (Left) + Decision Pass & AI Trace (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Friendly Campus Service Form -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">New Campus Request</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tell us who you are and what service you need</p>
+          </div>
+
+          <form id="serviceRequestForm" class="space-y-4">
+            <!-- Step 1: Visual Service Picker -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">1. What do you need?</label>
+              <div id="serviceTypeCards" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <select id="reqTypeInput" class="hidden"></select>
+            </div>
+
+            <!-- Step 2: Who is asking? -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">2. Your Name / Campus ID</label>
+                <input id="userIdInput" type="text" placeholder="e.g., Ali" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Campus Role</label>
+                <select id="roleInput" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+              </div>
+            </div>
+
+            <input id="reqIdInput" type="hidden" value="REQ-106" />
+
+            <!-- Step 3: Permission / Access Goal -->
+            <div id="logicCspFields" class="space-y-3 pt-1">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">3. Access or Permission Needed</label>
+                  <button type="button" id="toggleRawQueryBtn" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Advanced rule syntax
+                  </button>
+                </div>
+                <select id="goalTemplateSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                <input id="queryInput" type="text" placeholder="Predicate(User, Target)" class="hidden mt-2 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs code-font focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+
+              <div id="cspSubFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Project / Study Group</label>
+                  <select id="groupInput" class="csp-group-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Preferred Room / Lab</label>
+                  <select id="serviceCategoryInput" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Human-Friendly Urgency & Crowd Selectors -->
+            <div id="annFeatureFields" class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">How urgent is your request?</label>
+                <div id="urgencyPillGroup" class="grid grid-cols-4 gap-1.5">
+                  <button type="button" data-sev="0.20" data-time="0.20" class="urg-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Routine</button>
+                  <button type="button" data-sev="0.50" data-time="0.50" class="urg-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Normal</button>
+                  <button type="button" data-sev="0.72" data-time="0.75" class="urg-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">High</button>
+                  <button type="button" data-sev="0.95" data-time="0.95" class="urg-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Urgent</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Current Campus Crowd Level</label>
+                <div id="crowdPillGroup" class="grid grid-cols-4 gap-1.5">
+                  <button type="button" data-crowd="0.20" class="crowd-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Quiet</button>
+                  <button type="button" data-crowd="0.45" class="crowd-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Moderate</button>
+                  <button type="button" data-crowd="0.75" class="crowd-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Busy</button>
+                  <button type="button" data-crowd="0.95" class="crowd-pill py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Packed</button>
+                </div>
+              </div>
+
+              <input id="severityInput" type="hidden" value="0.85" />
+              <input id="timeSensInput" type="hidden" value="0.90" />
+              <input id="crowdInput" type="hidden" value="0.75" />
+            </div>
+
+            <!-- Step 5: Walking Directions -->
+            <div id="navigationFields" class="space-y-3 pt-1">
+              <div class="flex items-center justify-between">
+                <label for="routeNeededCheckbox" class="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">Include step-by-step walking directions</label>
+                <input id="routeNeededCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+              </div>
+
+              <div id="routeEndpointsBox" class="space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Starting From</label>
+                    <select id="sourceInput" class="location-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm outline-none"></select>
+                  </div>
+                  <div id="destContainer">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Going To</label>
+                    <select id="destInput" class="location-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm outline-none"></select>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="weightedCheckbox" type="checkbox" checked class="accent-indigo-600" />
+                    Shortest walking time
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="heuristicCheckbox" type="checkbox" checked class="accent-indigo-600" />
+                    Smart map guidance (A*)
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>Submit Campus Request</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Column: Clean Campus Pass Decision Card + Collapsible AI Engine Details -->
+        <div class="lg:col-span-7 space-y-6">
+          <div id="finalResponseContainer" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5"></div>
+
+          <!-- Collapsible AI Architecture Trace -->
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition select-none">
+              <span class="flex items-center gap-2">
+                <span>🔬 Under the Hood: AI Pipeline Execution Trace</span>
+                <span id="pipelineTypeBadge" class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  Full_Service_Request
+                </span>
+              </span>
+              <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                Shows which AI modules were activated or skipped by the Request Router for this request:
+              </p>
+              <div id="pipelineVisualStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: INTERACTIVE CAMPUS MAP & DIRECTIONS                         -->
+    <!-- =================================================================== -->
+    <section id="tab-map" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Campus SVG Map -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Interactive Campus Map</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click any two buildings on the map—or choose from the dropdowns—to get walking directions</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="toggleGraphWeightsBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition">
+                View: Walking Time (mins)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+            <svg id="campusMapSvg" viewBox="0 0 860 470" class="w-full h-auto block select-none"></svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Starting Point</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Destination</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Recommended Path</span>
+          </div>
+        </div>
+
+        <!-- Directions Controls -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Walking Directions</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Find the quickest route across campus</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Start Location</label>
+              <select id="mapSourceSelect" class="location-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Destination</label>
+              <select id="mapDestSelect" class="location-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Routing Mode</label>
+              <select id="mapAlgoSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+            </div>
+            <button id="runMapSearchBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow transition">
+              Show Directions
+            </button>
+          </div>
+
+          <div id="mapActiveResultBox" class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible 9-Algorithm Benchmark Table -->
+      <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition select-none">
+          <span>📊 Compare All 9 Pathfinding Algorithms (A*, BFS, UCS, DFS, DLS, IDS, Bidirectional, Greedy, RBFS)</span>
+          <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="p-5 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 px-3">Algorithm</th>
+                <th class="py-2.5 px-3">Type</th>
+                <th class="py-2.5 px-3">Walking Time</th>
+                <th class="py-2.5 px-3">Stops</th>
+                <th class="py-2.5 px-3">Nodes Checked</th>
+                <th class="py-2.5 px-3">Route</th>
+              </tr>
+            </thead>
+            <tbody id="searchComparisonTbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: ACADEMIC RULES & ACCESS                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-kb" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Student Records &amp; Access Rules</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Record a completed course or enrollment to automatically unlock lab &amp; course eligibility</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <label class="block text-xs font-semibold">Add Student Record / Fact</label>
+              <div class="flex gap-2">
+                <input id="newFactInput" type="text" placeholder="e.g., Completed(Sara, ProgrammingFundamentals)" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs code-font outline-none" />
+                <button id="addFactBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                  + Add
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" data-quick-fact="Completed(Sara, ProgrammingFundamentals)" class="quick-fact-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium transition">
+                  + Sara Passed Programming Fundamentals
+                </button>
+                <button type="button" data-quick-fact="Enrolled(Sara, AI)" class="quick-fact-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium transition">
+                  + Enroll Sara in AI
+                </button>
+                <button id="resetKbBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 text-[11px] font-semibold hover:bg-rose-100 transition">
+                  ↺ Reset Records
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
+              <label class="block text-xs font-semibold">Check Permission / Eligibility</label>
+              <div class="flex gap-2">
+                <input id="kbDirectQueryInput" type="text" placeholder="e.g., Eligible(Sara, AI)" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs code-font outline-none" />
+                <button id="queryKbBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                  Verify
+                </button>
+              </div>
+              <div id="kbDirectQueryResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">University Policy Rules (FOL)</h3>
+            <div id="kbRulesList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">Verified Records &amp; Automatic Approvals</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Live forward-chaining deduction from campus records</p>
+            </div>
+            <span id="entailedCountBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              0 Verified Records
+            </span>
+          </div>
+          <div id="kbDerivationLog" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: ROOM & GROUP TIMETABLE (CSP SCHEDULER)                      -->
+    <!-- =================================================================== -->
+    <section id="tab-csp" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold">Group Conflict &amp; Presentation Timetable (G1 – G6)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Automatically prevents examiner clashes, supervisor clashes, and ensures Group G4 presents before Group G3</p>
+          </div>
+          <div class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+            <svg id="cspGraphSvg" viewBox="0 0 760 320" class="w-full h-auto block"></svg>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-rose-500 inline-block rounded"></span> Different Time Required</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-purple-600 inline-block rounded"></span> Same Examiner Clash (G1, G3)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-amber-500 inline-block rounded"></span> Same Supervisor Clash (G2, G5)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-blue-600 inline-block rounded"></span> G4 Must Go Before G3</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold">Generate Conflict-Free Timetable</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Request a preferred time slot for any group and auto-balance the rest</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Select Group</label>
+              <select id="cspPinGroup" class="csp-group-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Preferred Time Slot</label>
+              <select id="cspPreferredSlot" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+            </div>
+          </div>
+
+          <button id="solveCspBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow transition">
+            Generate Timetable
+          </button>
+
+          <div id="cspScheduleOutput" class="space-y-2.5 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: SMART PRIORITY ESTIMATOR (ANN SANDBOX)                      -->
+    <!-- =================================================================== -->
+    <section id="tab-ann" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold">Helpdesk Queue Priority Simulator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Adjust request factors below to see how the smart triage model prioritizes campus tickets</p>
+          </div>
+
+          <div id="annSlidersContainer" class="space-y-3"></div>
+
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+            <strong>Campus Security Policy:</strong> High priority speeds up queue placement, but lab/room access still requires verified student or staff permissions.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">Neural Priority Network (7 Inputs → 4 → 3 → 4 Priority Tiers)</h3>
+            <div class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+              <svg id="annArchSvg" viewBox="0 0 740 310" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div id="annLivePredictionCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    CampusOne Smart University Service Portal • AL2002 Artificial Intelligence Capstone Project
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE, VERIFIED CLIENT & PYTHON-API BRIDGE SCRIPT                  -->
+  <!-- ===================================================================== -->
+  <script>
+    /*************************************************************************
+     * 0. DETERMINISTIC RNG, CONSTANTS & UI NOTIFICATION HELPERS
+     *************************************************************************/
+    function createSeededRng(seed = 42) {
+      let state = seed >>> 0;
+      return function () {
+        state = (1664525 * state + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+
+    const PRIORITY_CLASSES = ["Urgent", "High", "Normal", "Low"];
+
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+      icon.textContent = isError ? '⚠' : '✓';
+      icon.className = isError ? 'text-rose-400 font-bold text-lg' : 'text-emerald-400 font-bold text-lg';
+      msg.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Campus pass copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy text.', true);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function formatPlaceName(rawName) {
+      return String(rawName || '').replace(/_/g, ' ');
+    }
+
+    /*************************************************************************
+     * 1. CAMPUS DATA DEFINITIONS (GRAPHS, KB, CSP, SAMPLE REQUESTS)
+     *************************************************************************/
+    const CAMPUS_DATA = {
+      locations: [
+        "Main_Gate", "Admin_Block", "Student_Services", "Exam_Hall",
+        "Seminar_Room", "Parking", "Bus_Stop", "Medical_Center",
+        "Hostel", "Cafeteria", "Library", "Science_Block", "AI_Lab"
+      ],
+      coordinates: {
+        Main_Gate: [0, 4],
+        Admin_Block: [3, 5],
+        Student_Services: [6, 5],
+        Exam_Hall: [8, 5],
+        Seminar_Room: [10, 4],
+        Parking: [2, 4],
+        Bus_Stop: [0, 1],
+        Medical_Center: [1, 1],
+        Hostel: [2, 0],
+        Cafeteria: [4, 1],
+        Library: [6, 2],
+        Science_Block: [7, 1],
+        AI_Lab: [9, 2]
+      },
+      unweighted_edges: [
+        ["Bus_Stop", "Main_Gate"], ["Bus_Stop", "Medical_Center"], ["Bus_Stop", "Parking"],
+        ["Main_Gate", "Admin_Block"], ["Main_Gate", "Parking"], ["Main_Gate", "Hostel"],
+        ["Admin_Block", "Exam_Hall"], ["Admin_Block", "Student_Services"],
+        ["Medical_Center", "Hostel"], ["Parking", "Science_Block"],
+        ["Exam_Hall", "Science_Block"], ["Exam_Hall", "Seminar_Room"],
+        ["Student_Services", "Library"], ["Hostel", "Cafeteria"],
+        ["Science_Block", "Cafeteria"], ["Science_Block", "AI_Lab"],
+        ["Science_Block", "Seminar_Room"], ["Cafeteria", "Library"],
+        ["AI_Lab", "Library"]
+      ],
+      weighted_edges: [
+        ["Main_Gate", "Admin_Block", 4], ["Main_Gate", "Parking", 2],
+        ["Main_Gate", "Bus_Stop", 1], ["Main_Gate", "Hostel", 5],
+        ["Admin_Block", "Student_Services", 1], ["Admin_Block", "Exam_Hall", 2],
+        ["Student_Services", "Library", 2], ["Exam_Hall", "Seminar_Room", 1],
+        ["Exam_Hall", "Science_Block", 3], ["Seminar_Room", "Science_Block", 2],
+        ["Parking", "Bus_Stop", 2], ["Parking", "Science_Block", 3],
+        ["Bus_Stop", "Medical_Center", 2], ["Medical_Center", "Hostel", 3],
+        ["Hostel", "Cafeteria", 2], ["Cafeteria", "Library", 2],
+        ["Cafeteria", "Science_Block", 3], ["Library", "AI_Lab", 3],
+        ["Science_Block", "AI_Lab", 1]
+      ]
+    };
+
+    const INITIAL_KB_DATA = {
+      initial_facts: [
+        "Teaches(DrKhan, AI)",
+        "Enrolled(Ali, AI)",
+        "Student(Sara)",
+        "Student(Ali)",
+        "Completed(Ali, ProgrammingFundamentals)",
+        "Staff(MrAhmed)"
+      ],
+      rules: [
+        {
+          id: "R1",
+          description: "Students who completed ProgrammingFundamentals are eligible for AI.",
+          antecedents: ["Student(x)", "Completed(x, ProgrammingFundamentals)"],
+          consequent: "Eligible(x, AI)"
+        },
+        {
+          id: "R2",
+          description: "Anyone who teaches AI is an Instructor for AI.",
+          antecedents: ["Teaches(x, AI)"],
+          consequent: "Instructor(x, AI)"
+        },
+        {
+          id: "R3",
+          description: "Students enrolled in AI are authorized to use Lab1 (AI_Lab).",
+          antecedents: ["Enrolled(x, AI)"],
+          consequent: "UsesLab(x, Lab1)"
+        },
+        {
+          id: "R4",
+          description: "Instructors for AI are authorized to use Lab1 (AI_Lab).",
+          antecedents: ["Instructor(x, AI)"],
+          consequent: "UsesLab(x, Lab1)"
+        },
+        {
+          id: "R5",
+          description: "Eligible AI students may book Seminar_Room or AI_Lab sessions.",
+          antecedents: ["Eligible(x, AI)"],
+          consequent: "CanSchedule(x, AI_Session)"
+        },
+        {
+          id: "R6",
+          description: "AI Instructors may book Exam_Hall, Seminar_Room, or AI_Lab.",
+          antecedents: ["Instructor(x, AI)"],
+          consequent: "CanSchedule(x, AI_Session)"
+        },
+        {
+          id: "R7",
+          description: "Campus Staff may schedule administrative and facility services.",
+          antecedents: ["Staff(x)"],
+          consequent: "CanSchedule(x, Campus_Facility)"
+        },
+        {
+          id: "R8",
+          description: "Lab1 maps directly to AI_Lab on the campus map.",
+          antecedents: ["UsesLab(x, Lab1)"],
+          consequent: "UsesLab(x, AI_Lab)"
+        }
+      ]
+    };
+
+    const CSP_CONFIG = {
+      variables: ["G1", "G2", "G3", "G4", "G5", "G6"],
+      time_slots: [
+        "Slot_1 (09:00-10:00)",
+        "Slot_2 (10:00-11:00)",
+        "Slot_3 (11:00-12:00)",
+        "Slot_4 (12:00-13:00)"
+      ],
+      slot_order: {
+        "Slot_1 (09:00-10:00)": 1,
+        "Slot_2 (10:00-11:00)": 2,
+        "Slot_3 (11:00-12:00)": 3,
+        "Slot_4 (12:00-13:00)": 4
+      },
+      rooms_by_service: {
+        AI_Lab: "AI_Lab",
+        Lab1: "AI_Lab",
+        Seminar: "Seminar_Room",
+        Exam: "Exam_Hall",
+        Medical: "Medical_Center",
+        General: "Student_Services"
+      },
+      constraints: [
+        { var1: "G1", var2: "G2", op: "!=", label: "group_clash" },
+        { var1: "G1", var2: "G4", op: "!=", label: "group_clash" },
+        { var1: "G2", var2: "G4", op: "!=", label: "group_clash" },
+        { var1: "G1", var2: "G3", op: "!=", label: "examiner_clash" },
+        { var1: "G2", var2: "G5", op: "!=", label: "supervisor_clash" },
+        { var1: "G4", var2: "G3", op: "<",  label: "precedence" },
+        { var1: "G3", var2: "G5", op: "!=", label: "group_clash" },
+        { var1: "G3", var2: "G6", op: "!=", label: "group_clash" },
+        { var1: "G5", var2: "G6", op: "!=", label: "group_clash" }
+      ]
+    };
+
+    const SAMPLE_REQUESTS = [
+      {
+        request_id: "REQ-101",
+        user_id: "Ali",
+        role: "Student",
+        request_type: "Navigation_Only",
+        source: "Bus_Stop",
+        destination: "AI_Lab",
+        weighted: true,
+        use_heuristic: true
+      },
+      {
+        request_id: "REQ-102",
+        user_id: "Ali",
+        role: "Student",
+        request_type: "Eligibility_Check",
+        query: "Eligible(Ali, AI)"
+      },
+      {
+        request_id: "REQ-103",
+        user_id: "Sara",
+        role: "Student",
+        request_type: "Eligibility_Check",
+        query: "Eligible(Sara, AI)"
+      },
+      {
+        request_id: "REQ-104",
+        user_id: "DrKhan",
+        role: "Instructor",
+        request_type: "Booking_or_Scheduling",
+        query: "UsesLab(DrKhan, Lab1)",
+        target_group: "G3",
+        service_category: "AI_Lab",
+        route_needed: true,
+        source: "Admin_Block",
+        weighted: true,
+        use_heuristic: true
+      },
+      {
+        request_id: "REQ-105",
+        user_id: "Sara",
+        role: "Student",
+        request_type: "Urgent_Service_Request",
+        query: "UsesLab(Sara, Lab1)",
+        target_group: "G1",
+        service_category: "AI_Lab",
+        source: "Hostel",
+        severity: 0.95,
+        time_sensitivity: 0.95,
+        crowd_level: 0.85,
+        route_needed: true,
+        weighted: true,
+        use_heuristic: true
+      },
+      {
+        request_id: "REQ-106",
+        user_id: "Ali",
+        role: "Student",
+        request_type: "Full_Service_Request",
+        query: "UsesLab(Ali, Lab1)",
+        target_group: "G4",
+        service_category: "AI_Lab",
+        source: "Main_Gate",
+        severity: 0.85,
+        time_sensitivity: 0.90,
+        crowd_level: 0.75,
+        route_needed: true,
+        weighted: true,
+        use_heuristic: true
+      },
+      {
+        request_id: "REQ-107",
+        user_id: "MrAhmed",
+        role: "Staff",
+        request_type: "Navigation_Only",
+        source: "Main_Gate",
+        destination: "Seminar_Room",
+        weighted: false,
+        use_heuristic: false
+      }
+    ];
+
+    /*************************************************************************
+     * 2. MODULE 3.1: INPUT & PREPROCESSING
+     *************************************************************************/
+    const ROLE_ENCODING = { Student: 0.35, Instructor: 0.75, Staff: 1.00 };
+    const REQUEST_TYPE_ENCODING = {
+      Navigation_Only: 0.10,
+      Eligibility_Check: 0.25,
+      Booking_or_Scheduling: 0.55,
+      Full_Service_Request: 0.80,
+      Urgent_Service_Request: 1.00
+    };
+
+    class InputPreprocessor {
+      constructor() {
+        this.validLocations = new Set(CAMPUS_DATA.locations);
+        this.coordinates = CAMPUS_DATA.coordinates;
+        this.maxCampusDistance = 12.0;
+      }
+
+      normalizeLocation(rawLoc, fieldName) {
+        if (!rawLoc || typeof rawLoc !== 'string') {
+          throw new Error(`Missing or invalid location for '${fieldName}'.`);
+        }
+        const cleaned = rawLoc.trim().replace(/\s+/g, '_');
+        const matched = CAMPUS_DATA.locations.find(l => l.toLowerCase() === cleaned.toLowerCase());
+        if (!matched) {
+          throw new Error(`Unknown campus location '${rawLoc}' in '${fieldName}'.`);
+        }
+        return matched;
+      }
+
+      clampUnit(val, fallback = 0.5) {
+        const num = Number(val);
+        if (Number.isNaN(num) || !Number.isFinite(num)) return fallback;
+        return Math.max(0, Math.min(1, num));
+      }
+
+      computeNormalizedDistance(source, destination) {
+        if (source && destination && this.coordinates[source] && this.coordinates[destination]) {
+          const [x1, y1] = this.coordinates[source];
+          const [x2, y2] = this.coordinates[destination];
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          return Math.min(1.0, Number((dist / this.maxCampusDistance).toFixed(4)));
+        }
+        return 0.5;
+      }
+
+      preprocess(raw) {
+        const userId = String(raw.user_id || '').trim();
+        if (!userId) throw new Error("Please enter your Name / Campus ID.");
+
+        const role = ["Student", "Instructor", "Staff"].find(
+          r => r.toLowerCase() === String(raw.role || '').trim().toLowerCase()
+        );
+        if (!role) throw new Error(`Invalid role '${raw.role}'.`);
+
+        const reqType = Object.keys(REQUEST_TYPE_ENCODING).find(
+          t => t.toLowerCase() === String(raw.request_type || '').trim().toLowerCase()
+        );
+        if (!reqType) throw new Error(`Invalid request_type '${raw.request_type}'.`);
+
+        let source = null;
+        let destination = null;
+        if (reqType === "Navigation_Only") {
+          source = this.normalizeLocation(raw.source, "source");
+          destination = this.normalizeLocation(raw.destination, "destination");
+        } else {
+          if (raw.source) source = this.normalizeLocation(raw.source, "source");
+          if (raw.destination) destination = this.normalizeLocation(raw.destination, "destination");
+        }
+
+        let query = String(raw.query || '').trim();
+        if (reqType !== "Navigation_Only" && !query) {
+          query = reqType === "Eligibility_Check" ? `Eligible(${userId}, AI)` : `UsesLab(${userId}, Lab1)`;
+        }
+
+        const severity = this.clampUnit(raw.severity, 0.4);
+        const timeSensitivity = this.clampUnit(raw.time_sensitivity, 0.4);
+        const crowdLevel = this.clampUnit(raw.crowd_level, 0.4);
+        const normDistance = this.computeNormalizedDistance(source, destination);
+        const eligibilityHint = this.clampUnit(raw.eligibility_hint, 1.0);
+
+        const annFeatures = [
+          ROLE_ENCODING[role],
+          REQUEST_TYPE_ENCODING[reqType],
+          severity,
+          timeSensitivity,
+          crowdLevel,
+          normDistance,
+          eligibilityHint
+        ];
+
+        return {
+          request_id: String(raw.request_id || 'REQ-CUSTOM').trim(),
+          user_id: userId,
+          role,
+          request_type: reqType,
+          source,
+          destination,
+          query,
+          target_group: String(raw.target_group || 'G1').trim().toUpperCase(),
+          service_category: String(raw.service_category || 'AI_Lab').trim(),
+          route_needed: Boolean(raw.route_needed ?? (reqType === "Navigation_Only" || reqType === "Full_Service_Request")),
+          weighted: Boolean(raw.weighted ?? true),
+          use_heuristic: Boolean(raw.use_heuristic ?? true),
+          ann_features: annFeatures
+        };
+      }
+    }
+
+    /*************************************************************************
+     * 3. MODULE 3.3: ANN PRIORITY MODULE (PERCEPTRON + 7-4-3-4 MLP)
+     *************************************************************************/
+    class PerceptronClassifier {
+      constructor(inputSize = 7, lr = 0.1, epochs = 120, seed = 42) {
+        const rng = createSeededRng(seed);
+        this.weights = Array.from({ length: inputSize }, () => (rng() * 0.6) - 0.3);
+        this.bias = (rng() * 0.4) - 0.2;
+        this.lr = lr;
+        this.epochs = epochs;
+      }
+
+      predictRaw(features) {
+        let z = this.bias;
+        for (let i = 0; i < this.weights.length; i++) {
+          z += this.weights[i] * features[i];
+        }
+        return { binary: z >= 0 ? 1 : 0, netScore: Number(z.toFixed(4)) };
+      }
+
+      fit(X, yBin) {
+        for (let ep = 0; ep < this.epochs; ep++) {
+          let errors = 0;
+          for (let idx = 0; idx < X.length; idx++) {
+            const { binary } = this.predictRaw(X[idx]);
+            const update = this.lr * (yBin[idx] - binary);
+            if (update !== 0) {
+              errors++;
+              for (let i = 0; i < this.weights.length; i++) {
+                this.weights[i] += update * X[idx][i];
+              }
+              this.bias += update;
+            }
+          }
+          if (errors === 0) break;
+        }
+        const correct = X.filter((x, idx) => this.predictRaw(x).binary === yBin[idx]).length;
+        return Number((correct / X.length).toFixed(4));
+      }
+    }
+
+    class MLPClassifier {
+      constructor(lr = 0.08, epochs = 320, seed = 42) {
+        const rng = createSeededRng(seed);
+        this.lr = lr;
+        this.epochs = epochs;
+
+        this.W1 = Array.from({ length: 4 }, () => Array.from({ length: 7 }, () => (rng() * 1.2) - 0.6));
+        this.b1 = Array.from({ length: 4 }, () => (rng() * 0.4) - 0.2);
+
+        this.W2 = Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => (rng() * 1.2) - 0.6));
+        this.b2 = Array.from({ length: 3 }, () => (rng() * 0.4) - 0.2);
+
+        this.W3 = Array.from({ length: 4 }, () => Array.from({ length: 3 }, () => (rng() * 1.2) - 0.6));
+        this.b3 = Array.from({ length: 4 }, () => (rng() * 0.4) - 0.2);
+      }
+
+      tanh(z) {
+        return Math.tanh(Math.max(-20, Math.min(20, z)));
+      }
+
+      softmax(logits) {
+        const maxL = Math.max(...logits);
+        const exps = logits.map(v => Math.exp(v - maxL));
+        const sum = exps.reduce((a, b) => a + b, 0);
+        return exps.map(e => e / sum);
+      }
+
+      forward(x) {
+        const h1 = this.W1.map((row, j) =>
+          this.tanh(row.reduce((acc, w, i) => acc + w * x[i], this.b1[j]))
+        );
+        const h2 = this.W2.map((row, k) =>
+          this.tanh(row.reduce((acc, w, j) => acc + w * h1[j], this.b2[k]))
+        );
+        const logits = this.W3.map((row, c) =>
+          row.reduce((acc, w, k) => acc + w * h2[k], this.b3[c])
+        );
+        const probs = this.softmax(logits);
+        return { h1, h2, probs };
+      }
+
+      fit(X, yMulti) {
+        for (let ep = 0; ep < this.epochs; ep++) {
+          for (let n = 0; n < X.length; n++) {
+            const x = X[n];
+            const target = yMulti[n];
+            const { h1, h2, probs } = this.forward(x);
+
+            const dz3 = probs.map((p, c) => p - (c === target ? 1 : 0));
+            const dz2 = [0, 1, 2].map(k => {
+              let sum = 0;
+              for (let c = 0; c < 4; c++) sum += this.W3[c][k] * dz3[c];
+              return sum * (1 - h2[k] * h2[k]);
+            });
+            const dz1 = [0, 1, 2, 3].map(j => {
+              let sum = 0;
+              for (let k = 0; k < 3; k++) sum += this.W2[k][j] * dz2[k];
+              return sum * (1 - h1[j] * h1[j]);
+            });
+
+            for (let c = 0; c < 4; c++) {
+              for (let k = 0; k < 3; k++) this.W3[c][k] -= this.lr * dz3[c] * h2[k];
+              this.b3[c] -= this.lr * dz3[c];
+            }
+            for (let k = 0; k < 3; k++) {
+              for (let j = 0; j < 4; j++) this.W2[k][j] -= this.lr * dz2[k] * h1[j];
+              this.b2[k] -= this.lr * dz2[k];
+            }
+            for (let j = 0; j < 4; j++) {
+              for (let i = 0; i < 7; i++) this.W1[j][i] -= this.lr * dz1[j] * x[i];
+              this.b1[j] -= this.lr * dz1[j];
+            }
+          }
+        }
+        let correct = 0;
+        for (let n = 0; n < X.length; n++) {
+          const { probs } = this.forward(X[n]);
+          const best = probs.indexOf(Math.max(...probs));
+          if (best === yMulti[n]) correct++;
+        }
+        return Number((correct / X.length).toFixed(4));
+      }
+
+      predict(x) {
+        const { h1, h2, probs } = this.forward(x);
+        const bestIdx = probs.indexOf(Math.max(...probs));
+        const probMap = {};
+        PRIORITY_CLASSES.forEach((cls, i) => {
+          probMap[cls] = Number(probs[i].toFixed(4));
+        });
+        return {
+          predicted_priority: PRIORITY_CLASSES[bestIdx],
+          confidence: Number(probs[bestIdx].toFixed(4)),
+          probabilities: probMap,
+          h1,
+          h2
+        };
+      }
+    }
+
+    class ANNPriorityModule {
+      constructor(seed = 42) {
+        const { X, yMulti, yBin } = this.generateTrainingData(240, seed);
+        this.perceptron = new PerceptronClassifier(7, 0.1, 120, seed);
+        this.mlp = new MLPClassifier(0.08, 320, seed);
+        this.perceptronAccuracy = this.perceptron.fit(X, yBin);
+        this.mlpAccuracy = this.mlp.fit(X, yMulti);
+      }
+
+      generateTrainingData(numSamples, seed) {
+        const rng = createSeededRng(seed);
+        const pick = arr => arr[Math.floor(rng() * arr.length)];
+        const randRange = (min, max) => min + rng() * (max - min);
+        const X = [], yMulti = [], yBin = [];
+
+        for (let i = 0; i < numSamples; i++) {
+          const cls = i % 4;
+          let feat;
+          if (cls === 0) {
+            feat = [pick([0.35, 0.75, 1.0]), pick([0.8, 1.0]), randRange(0.8, 1.0), randRange(0.8, 1.0), randRange(0.6, 1.0), randRange(0.2, 0.9), pick([0.0, 1.0])];
+          } else if (cls === 1) {
+            feat = [pick([0.35, 0.75, 1.0]), pick([0.55, 0.8, 1.0]), randRange(0.58, 0.79), randRange(0.58, 0.79), randRange(0.45, 0.85), randRange(0.2, 0.8), 1.0];
+          } else if (cls === 2) {
+            feat = [pick([0.35, 0.75, 1.0]), pick([0.25, 0.55]), randRange(0.3, 0.57), randRange(0.3, 0.57), randRange(0.25, 0.65), randRange(0.1, 0.7), 1.0];
+          } else {
+            feat = [pick([0.35, 0.75]), pick([0.1, 0.25]), randRange(0.05, 0.29), randRange(0.05, 0.29), randRange(0.05, 0.45), randRange(0.05, 0.5), pick([0.0, 1.0])];
+          }
+          X.push(feat);
+          yMulti.push(cls);
+          yBin.push(cls === 0 ? 1 : 0);
+        }
+        return { X, yMulti, yBin };
+      }
+
+      evaluatePriority(features) {
+        const binRes = this.perceptron.predictRaw(features);
+        const mlpRes = this.mlp.predict(features);
+        return {
+          perceptron_urgent_binary: binRes.binary,
+          perceptron_label: binRes.binary === 1 ? "Urgent (1)" : "Not Urgent (0)",
+          perceptron_net_score: binRes.netScore,
+          mlp_priority_level: mlpRes.predicted_priority,
+          mlp_confidence: mlpRes.confidence,
+          mlp_probabilities: mlpRes.probabilities,
+          h1: mlpRes.h1,
+          h2: mlpRes.h2
+        };
+      }
+    }
+
+    /*************************************************************************
+     * 4. MODULE 3.4: LOGIC / KNOWLEDGE BASE ENGINE (FORWARD CHAINING FOL)
+     *************************************************************************/
+    class KnowledgeBaseEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.initialFacts = [...INITIAL_KB_DATA.initial_facts];
+        this.rules = INITIAL_KB_DATA.rules;
+        this.entailedFacts = new Set();
+        this.derivationLog = [];
+        this.forwardChain();
+      }
+
+      parseAtom(atomStr) {
+        const match = atomStr.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\(([^()]+)\)$/);
+        if (!match) throw new Error(`Malformed logical predicate: '${atomStr}'`);
+        return {
+          pred: match[1],
+          args: match[2].split(',').map(s => s.trim())
+        };
+      }
+
+      normalizeAtom(atomStr) {
+        const { pred, args } = this.parseAtom(atomStr);
+        return `${pred}(${args.join(', ')})`;
+      }
+
+      isVariable(term) {
+        return /^[a-z]/.test(term);
+      }
+
+      unify(patternAtom, factAtom, subst) {
+        const p = this.parseAtom(patternAtom);
+        const f = this.parseAtom(factAtom);
+        if (p.pred !== f.pred || p.args.length !== f.args.length) return null;
+
+        const nextSubst = { ...subst };
+        for (let i = 0; i < p.args.length; i++) {
+          const pt = p.args[i];
+          const ft = f.args[i];
+          if (this.isVariable(pt)) {
+            if (pt in nextSubst) {
+              if (nextSubst[pt] !== ft) return null;
+            } else {
+              nextSubst[pt] = ft;
+            }
+          } else if (pt !== ft) {
+            return null;
+          }
+        }
+        return nextSubst;
+      }
+
+      substitute(patternAtom, subst) {
+        const { pred, args } = this.parseAtom(patternAtom);
+        return `${pred}(${args.map(a => subst[a] || a).join(', ')})`;
+      }
+
+      matchAntecedents(antecedents, subst) {
+        if (antecedents.length === 0) return [subst];
+        const [first, ...rest] = antecedents;
+        const results = [];
+        for (const fact of Array.from(this.entailedFacts).sort()) {
+          const unified = this.unify(first, fact, subst);
+          if (unified) {
+            results.push(...this.matchAntecedents(rest, unified));
+          }
+        }
+        return results;
+      }
+
+      forwardChain() {
+        this.entailedFacts = new Set(this.initialFacts.map(f => this.normalizeAtom(f)));
+        this.derivationLog = Array.from(this.entailedFacts).map(f => ({
+          type: 'FACT',
+          ruleId: 'BASE',
+          text: f
+        }));
+
+        let addedNew = true;
+        while (addedNew) {
+          addedNew = false;
+          for (const rule of this.rules) {
+            const subs = this.matchAntecedents(rule.antecedents, {});
+            for (const s of subs) {
+              const derived = this.substitute(rule.consequent, s);
+              if (!this.entailedFacts.has(derived)) {
+                this.entailedFacts.add(derived);
+                const groundedAnts = rule.antecedents.map(a => this.substitute(a, s)).join(' & ');
+                this.derivationLog.push({
+                  type: 'DERIVED',
+                  ruleId: rule.id,
+                  text: `${groundedAnts}  ⇒  ${derived}`,
+                  fact: derived
+                });
+                addedNew = true;
+              }
+            }
+          }
+        }
+      }
+
+      addFact(factStr) {
+        const norm = this.normalizeAtom(factStr);
+        if (!this.initialFacts.includes(norm)) {
+          this.initialFacts.push(norm);
+          this.forwardChain();
+        }
+      }
+
+      verifyRequest(request) {
+        const query = this.normalizeAtom(request.query);
+        const { user_id, role } = request;
+
+        const roleFact = `${role}(${user_id})`;
+        const isInstructorViaTeaches = Array.from(this.entailedFacts).some(
+          f => f.startsWith(`Instructor(${user_id},`)
+        );
+        const roleVerified = this.entailedFacts.has(roleFact) || (role === "Instructor" && isInstructorViaTeaches);
+        const isEntailed = this.entailedFacts.has(query);
+
+        const proofSteps = this.derivationLog
+          .filter(entry => entry.text.includes(user_id) || entry.text.includes(query))
+          .map(entry => `[${entry.ruleId}] ${entry.text}`);
+
+        if (isEntailed && roleVerified) {
+          return {
+            allowed: true,
+            query,
+            status: "AUTHORIZED / ENTAILED",
+            proof_trace: proofSteps,
+            reason: `Access verified for ${user_id} (${query}).`
+          };
+        }
+
+        const reasons = [];
+        if (!roleVerified) {
+          reasons.push(`${user_id} is not registered with role '${role}' in campus records.`);
+        }
+        if (!isEntailed) {
+          if (query === `Eligible(${user_id}, AI)`) {
+            reasons.push(`${user_id} has not completed the prerequisite course (Programming Fundamentals).`);
+          } else if (query.startsWith(`UsesLab(${user_id},`)) {
+            reasons.push(`${user_id} must be enrolled in AI or be an AI instructor to access the AI Lab.`);
+          } else {
+            reasons.push(`Permission '${query}' could not be verified from current academic records.`);
+          }
+        }
+
+        return {
+          allowed: false,
+          query,
+          status: "REJECTED / UNAUTHORIZED",
+          proof_trace: proofSteps,
+          reason: reasons.join(' ')
+        };
+      }
+    }
+
+    /*************************************************************************
+     * 5. MODULE 3.5: CSP SCHEDULER (BACKTRACKING + MRV + DH + LCV + FC)
+     *************************************************************************/
+    class CSPScheduler {
+      constructor() {
+        this.variables = CSP_CONFIG.variables;
+        this.timeSlots = CSP_CONFIG.time_slots;
+        this.slotOrder = CSP_CONFIG.slot_order;
+        this.roomsByService = CSP_CONFIG.rooms_by_service;
+        this.constraints = CSP_CONFIG.constraints;
+
+        this.neighbors = {};
+        this.variables.forEach(v => (this.neighbors[v] = new Set()));
+        this.constraints.forEach(c => {
+          this.neighbors[c.var1].add(c.var2);
+          this.neighbors[c.var2].add(c.var1);
+        });
+      }
+
+      checkConstraint(v1, val1, v2, val2, op) {
+        if (op === "!=") return val1 !== val2;
+        if (op === "<") return this.slotOrder[val1] < this.slotOrder[val2];
+        return false;
+      }
+
+      isConsistent(varName, val, assignment) {
+        for (const c of this.constraints) {
+          if (c.var1 === varName && c.var2 in assignment) {
+            if (!this.checkConstraint(varName, val, c.var2, assignment[c.var2], c.op)) return false;
+          } else if (c.var2 === varName && c.var1 in assignment) {
+            if (!this.checkConstraint(c.var1, assignment[c.var1], varName, val, c.op)) return false;
+          }
+        }
+        return true;
+      }
+
+      selectUnassignedVar(assignment, domains) {
+        const unassigned = this.variables.filter(v => !(v in assignment));
+        return unassigned.sort((a, b) => {
+          const mrvDiff = domains[a].length - domains[b].length;
+          if (mrvDiff !== 0) return mrvDiff;
+          const degA = Array.from(this.neighbors[a]).filter(n => !(n in assignment)).length;
+          const degB = Array.from(this.neighbors[b]).filter(n => !(n in assignment)).length;
+          return degB - degA;
+        })[0];
+      }
+
+      orderDomainValues(varName, assignment, domains) {
+        const ruledOutCount = candidate => {
+          let count = 0;
+          for (const c of this.constraints) {
+            if (c.var1 === varName && !(c.var2 in assignment)) {
+              for (const nv of domains[c.var2]) {
+                if (!this.checkConstraint(varName, candidate, c.var2, nv, c.op)) count++;
+              }
+            } else if (c.var2 === varName && !(c.var1 in assignment)) {
+              for (const nv of domains[c.var1]) {
+                if (!this.checkConstraint(c.var1, nv, varName, candidate, c.op)) count++;
+              }
+            }
+          }
+          return count;
+        };
+        return [...domains[varName]].sort((a, b) => ruledOutCount(a) - ruledOutCount(b));
+      }
+
+      forwardCheck(varName, val, assignment, domains, stats) {
+        const nextDomains = {};
+        for (const v of this.variables) nextDomains[v] = [...domains[v]];
+        nextDomains[varName] = [val];
+
+        for (const c of this.constraints) {
+          if (c.var1 === varName && !(c.var2 in assignment)) {
+            const filtered = nextDomains[c.var2].filter(nv => this.checkConstraint(varName, val, c.var2, nv, c.op));
+            stats.pruned += nextDomains[c.var2].length - filtered.length;
+            if (filtered.length === 0) return null;
+            nextDomains[c.var2] = filtered;
+          } else if (c.var2 === varName && !(c.var1 in assignment)) {
+            const filtered = nextDomains[c.var1].filter(nv => this.checkConstraint(c.var1, nv, varName, val, c.op));
+            stats.pruned += nextDomains[c.var1].length - filtered.length;
+            if (filtered.length === 0) return null;
+            nextDomains[c.var1] = filtered;
+          }
+        }
+        return nextDomains;
+      }
+
+      backtrack(assignment, domains, stats) {
+        if (Object.keys(assignment).length === this.variables.length) return { ...assignment };
+        const varName = this.selectUnassignedVar(assignment, domains);
+
+        for (const val of this.orderDomainValues(varName, assignment, domains)) {
+          if (this.isConsistent(varName, val, assignment)) {
+            assignment[varName] = val;
+            const nextDomains = this.forwardCheck(varName, val, assignment, domains, stats);
+            if (nextDomains) {
+              const res = this.backtrack(assignment, nextDomains, stats);
+              if (res) return res;
+            }
+            delete assignment[varName];
+            stats.backtracks++;
+          }
+        }
+        return null;
+      }
+
+      scheduleRequest(request) {
+        const stats = { backtracks: 0, pruned: 0 };
+        const targetGroup = this.variables.includes(request.target_group) ? request.target_group : "G1";
+        const preferredSlot = request.preferred_slot;
+
+        const makeDomains = pinSlot => {
+          const d = {};
+          this.variables.forEach(v => (d[v] = [...this.timeSlots]));
+          if (pinSlot && this.timeSlots.includes(pinSlot)) d[targetGroup] = [pinSlot];
+          return d;
+        };
+
+        let relaxedNote = null;
+        let solution = this.backtrack({}, makeDomains(preferredSlot), stats);
+        if (!solution && preferredSlot) {
+          relaxedNote = `Preferred slot '${formatPlaceName(preferredSlot)}' caused a clash for Group ${targetGroup}; automatically assigned the best conflict-free slot.`;
+          solution = this.backtrack({}, makeDomains(null), stats);
+        }
+
+        if (!solution) {
+          return { scheduled: false, reason: "No conflict-free timetable slot available." };
+        }
+
+        const assignedRoom = this.roomsByService[request.service_category] || "AI_Lab";
+        return {
+          scheduled: true,
+          target_group: targetGroup,
+          assigned_slot: solution[targetGroup],
+          assigned_room: assignedRoom,
+          full_schedule: solution,
+          heuristics_used: "MRV + Degree Heuristic + LCV + Forward Checking",
+          backtracks: stats.backtracks,
+          values_pruned: stats.pruned,
+          relaxed_note: relaxedNote
+        };
+      }
+    }
+
+    /*************************************************************************
+     * 6. MODULE 3.6: CAMPUS SEARCH & NAVIGATION ENGINE (9 ALGORITHMS)
+     *************************************************************************/
+    class CampusNavigator {
+      constructor() {
+        this.locations = CAMPUS_DATA.locations;
+        this.coordinates = CAMPUS_DATA.coordinates;
+        this.unweightedAdj = {};
+        this.weightedAdj = {};
+
+        this.locations.forEach(loc => {
+          this.unweightedAdj[loc] = [];
+          this.weightedAdj[loc] = [];
+        });
+
+        CAMPUS_DATA.unweighted_edges.forEach(([u, v]) => {
+          this.unweightedAdj[u].push(v);
+          this.unweightedAdj[v].push(u);
+        });
+
+        CAMPUS_DATA.weighted_edges.forEach(([u, v, w]) => {
+          this.weightedAdj[u].push({ node: v, weight: w });
+          this.weightedAdj[v].push({ node: u, weight: w });
+        });
+
+        this.locations.forEach(loc => {
+          this.unweightedAdj[loc].sort();
+          this.weightedAdj[loc].sort((a, b) => a.node.localeCompare(b.node));
+        });
+      }
+
+      heuristic(node, goal) {
+        const [x1, y1] = this.coordinates[node];
+        const [x2, y2] = this.coordinates[goal];
+        return Number(Math.hypot(x2 - x1, y2 - y1).toFixed(4));
+      }
+
+      bfs(source, destination) {
+        const queue = [[source, [source]]];
+        const visited = new Set([source]);
+        let expanded = 0;
+        while (queue.length > 0) {
+          const [curr, path] = queue.shift();
+          expanded++;
+          if (curr === destination) {
+            return { algorithm: "BFS (Unweighted)", category: "Operational", found: true, path, hops: path.length - 1, total_cost: path.length - 1, nodes_expanded: expanded };
+          }
+          for (const nbr of this.unweightedAdj[curr]) {
+            if (!visited.has(nbr)) {
+              visited.add(nbr);
+              queue.push([nbr, [...path, nbr]]);
+            }
+          }
+        }
+        return { algorithm: "BFS (Unweighted)", category: "Operational", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      ucs(source, destination) {
+        const pq = [{ cost: 0, node: source, path: [source] }];
+        const bestCost = { [source]: 0 };
+        let expanded = 0;
+
+        while (pq.length > 0) {
+          pq.sort((a, b) => a.cost - b.cost);
+          const { cost, node, path } = pq.shift();
+          if (cost > (bestCost[node] ?? Infinity)) continue;
+          expanded++;
+          if (node === destination) {
+            return { algorithm: "UCS (Weighted Fallback)", category: "Operational", found: true, path, hops: path.length - 1, total_cost: Number(cost.toFixed(2)), nodes_expanded: expanded };
+          }
+          for (const { node: nbr, weight } of this.weightedAdj[node]) {
+            const newCost = cost + weight;
+            if (newCost < (bestCost[nbr] ?? Infinity)) {
+              bestCost[nbr] = newCost;
+              pq.push({ cost: newCost, node: nbr, path: [...path, nbr] });
+            }
+          }
+        }
+        return { algorithm: "UCS (Weighted Fallback)", category: "Operational", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      aStar(source, destination) {
+        const pq = [{ f: this.heuristic(source, destination), g: 0, node: source, path: [source] }];
+        const bestG = { [source]: 0 };
+        let expanded = 0;
+
+        while (pq.length > 0) {
+          pq.sort((a, b) => a.f - b.f);
+          const { g, node, path } = pq.shift();
+          if (g > (bestG[node] ?? Infinity)) continue;
+          expanded++;
+          if (node === destination) {
+            return { algorithm: "A* (Weighted + Heuristic)", category: "Operational", found: true, path, hops: path.length - 1, total_cost: Number(g.toFixed(2)), nodes_expanded: expanded };
+          }
+          for (const { node: nbr, weight } of this.weightedAdj[node]) {
+            const tentG = g + weight;
+            if (tentG < (bestG[nbr] ?? Infinity)) {
+              bestG[nbr] = tentG;
+              pq.push({ f: tentG + this.heuristic(nbr, destination), g: tentG, node: nbr, path: [...path, nbr] });
+            }
+          }
+        }
+        return { algorithm: "A* (Weighted + Heuristic)", category: "Operational", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      dfs(source, destination) {
+        const stack = [[source, [source]]];
+        const visited = new Set();
+        let expanded = 0;
+        while (stack.length > 0) {
+          const [curr, path] = stack.pop();
+          if (visited.has(curr)) continue;
+          visited.add(curr);
+          expanded++;
+          if (curr === destination) {
+            return { algorithm: "DFS (Depth-First)", category: "Comparison", found: true, path, hops: path.length - 1, total_cost: path.length - 1, nodes_expanded: expanded };
+          }
+          const nbrs = [...this.unweightedAdj[curr]].reverse();
+          for (const nbr of nbrs) {
+            if (!visited.has(nbr)) stack.push([nbr, [...path, nbr]]);
+          }
+        }
+        return { algorithm: "DFS (Depth-First)", category: "Comparison", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      dls(source, destination, limit = 5) {
+        let expanded = 0;
+        const rec = (node, path, depth) => {
+          expanded++;
+          if (node === destination) return path;
+          if (depth <= 0) return null;
+          for (const nbr of this.unweightedAdj[node]) {
+            if (!path.includes(nbr)) {
+              const res = rec(nbr, [...path, nbr], depth - 1);
+              if (res) return res;
+            }
+          }
+          return null;
+        };
+        const foundPath = rec(source, [source], limit);
+        return {
+          algorithm: `DLS (Depth Limit=${limit})`,
+          category: "Comparison",
+          found: Boolean(foundPath),
+          path: foundPath || [],
+          hops: foundPath ? foundPath.length - 1 : 0,
+          total_cost: foundPath ? foundPath.length - 1 : 0,
+          nodes_expanded: expanded
+        };
+      }
+
+      ids(source, destination, maxDepth = 12) {
+        let totalExpanded = 0;
+        for (let d = 0; d <= maxDepth; d++) {
+          const res = this.dls(source, destination, d);
+          totalExpanded += res.nodes_expanded;
+          if (res.found) {
+            return { ...res, algorithm: "IDS (Iterative Deepening)", nodes_expanded: totalExpanded };
+          }
+        }
+        return { algorithm: "IDS (Iterative Deepening)", category: "Comparison", found: false, path: [], nodes_expanded: totalExpanded };
+      }
+
+      bidirectional(source, destination) {
+        if (source === destination) {
+          return { algorithm: "Bidirectional BFS", category: "Comparison", found: true, path: [source], hops: 0, total_cost: 0, nodes_expanded: 1 };
+        }
+        const frontVis = { [source]: [source] };
+        const backVis = { [destination]: [destination] };
+        const frontQ = [source];
+        const backQ = [destination];
+        let expanded = 0;
+
+        while (frontQ.length > 0 && backQ.length > 0) {
+          const cf = frontQ.shift();
+          expanded++;
+          for (const nbr of this.unweightedAdj[cf]) {
+            if (!(nbr in frontVis)) {
+              frontVis[nbr] = [...frontVis[cf], nbr];
+              frontQ.push(nbr);
+            }
+            if (nbr in backVis) {
+              const full = [...frontVis[nbr], ...backVis[nbr].slice(0, -1).reverse()];
+              return { algorithm: "Bidirectional BFS", category: "Comparison", found: true, path: full, hops: full.length - 1, total_cost: full.length - 1, nodes_expanded: expanded };
+            }
+          }
+
+          const cb = backQ.shift();
+          expanded++;
+          for (const nbr of this.unweightedAdj[cb]) {
+            if (!(nbr in backVis)) {
+              backVis[nbr] = [...backVis[cb], nbr];
+              backQ.push(nbr);
+            }
+            if (nbr in frontVis) {
+              const full = [...frontVis[nbr], ...backVis[nbr].slice(0, -1).reverse()];
+              return { algorithm: "Bidirectional BFS", category: "Comparison", found: true, path: full, hops: full.length - 1, total_cost: full.length - 1, nodes_expanded: expanded };
+            }
+          }
+        }
+        return { algorithm: "Bidirectional BFS", category: "Comparison", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      greedyBestFirst(source, destination) {
+        const pq = [{ h: this.heuristic(source, destination), g: 0, node: source, path: [source] }];
+        const visited = new Set();
+        let expanded = 0;
+        while (pq.length > 0) {
+          pq.sort((a, b) => a.h - b.h);
+          const { g, node, path } = pq.shift();
+          if (visited.has(node)) continue;
+          visited.add(node);
+          expanded++;
+          if (node === destination) {
+            return { algorithm: "Greedy Best-First", category: "Comparison", found: true, path, hops: path.length - 1, total_cost: Number(g.toFixed(2)), nodes_expanded: expanded };
+          }
+          for (const { node: nbr, weight } of this.weightedAdj[node]) {
+            if (!visited.has(nbr)) {
+              pq.push({ h: this.heuristic(nbr, destination), g: g + weight, node: nbr, path: [...path, nbr] });
+            }
+          }
+        }
+        return { algorithm: "Greedy Best-First", category: "Comparison", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      rbfs(source, destination) {
+        let expanded = 0;
+        const helper = (node, gVal, fVal, fLimit, path) => {
+          expanded++;
+          if (node === destination) return { sol: { path, g: gVal }, f: fVal };
+          const succ = [];
+          for (const { node: nbr, weight } of this.weightedAdj[node]) {
+            if (!path.includes(nbr)) {
+              const ng = gVal + weight;
+              const nf = Math.max(ng + this.heuristic(nbr, destination), fVal);
+              succ.push({ f: nf, g: ng, node: nbr });
+            }
+          }
+          if (succ.length === 0) return { sol: null, f: Infinity };
+          while (true) {
+            succ.sort((a, b) => a.f - b.f);
+            const best = succ[0];
+            if (best.f > fLimit) return { sol: null, f: best.f };
+            const alt = succ.length > 1 ? succ[1].f : Infinity;
+            const res = helper(best.node, best.g, best.f, Math.min(fLimit, alt), [...path, best.node]);
+            best.f = res.f;
+            if (res.sol) return { sol: res.sol, f: best.f };
+          }
+        };
+        const out = helper(source, 0, this.heuristic(source, destination), Infinity, [source]);
+        if (out.sol) {
+          return { algorithm: "RBFS (Recursive Best-First)", category: "Comparison", found: true, path: out.sol.path, hops: out.sol.path.length - 1, total_cost: Number(out.sol.g.toFixed(2)), nodes_expanded: expanded };
+        }
+        return { algorithm: "RBFS (Recursive Best-First)", category: "Comparison", found: false, path: [], nodes_expanded: expanded };
+      }
+
+      findOperationalRoute(source, destination, weighted = true, useHeuristic = true) {
+        if (!weighted) return this.bfs(source, destination);
+        return useHeuristic ? this.aStar(source, destination) : this.ucs(source, destination);
+      }
+
+      runByName(algoKey, source, destination) {
+        const map = {
+          "A*": () => this.aStar(source, destination),
+          "BFS": () => this.bfs(source, destination),
+          "UCS": () => this.ucs(source, destination),
+          "DFS": () => this.dfs(source, destination),
+          "DLS": () => this.dls(source, destination, 5),
+          "IDS": () => this.ids(source, destination),
+          "Bidirectional": () => this.bidirectional(source, destination),
+          "Greedy": () => this.greedyBestFirst(source, destination),
+          "RBFS": () => this.rbfs(source, destination)
+        };
+        return (map[algoKey] || map["A*"])();
+      }
+
+      compareAll(source, destination) {
+        return [
+          this.bfs(source, destination),
+          this.aStar(source, destination),
+          this.ucs(source, destination),
+          this.dfs(source, destination),
+          this.dls(source, destination, 5),
+          this.ids(source, destination),
+          this.bidirectional(source, destination),
+          this.greedyBestFirst(source, destination),
+          this.rbfs(source, destination)
+        ];
+      }
+    }
+
+    /*************************************************************************
+     * 7. MODULE 3.2 & 3.7: STANDALONE REQUEST ROUTER & FINAL RESPONSE LAYER
+     *************************************************************************/
+    class SmartCampusRouter {
+      constructor() {
+        this.preprocessor = new InputPreprocessor();
+        this.ann = new ANNPriorityModule(42);
+        this.kb = new KnowledgeBaseEngine();
+        this.csp = new CSPScheduler();
+        this.nav = new CampusNavigator();
+      }
+
+      processRequest(rawRequest) {
+        const request = this.preprocessor.preprocess(rawRequest);
+        const type = request.request_type;
+
+        const executedStages = ["Input & Preprocessing", "Request Router"];
+        let rejectedStage = false;
+        let annOutput = null;
+        let logicOutput = null;
+        let cspOutput = null;
+        let searchOutput = null;
+
+        if (type === "Navigation_Only") {
+          executedStages.push("Search & Navigation");
+          searchOutput = this.nav.findOperationalRoute(
+            request.source,
+            request.destination,
+            request.weighted,
+            request.use_heuristic
+          );
+        } else if (type === "Eligibility_Check") {
+          executedStages.push("Logic / KB");
+          logicOutput = this.kb.verifyRequest(request);
+          if (!logicOutput.allowed) rejectedStage = true;
+        } else if (type === "Booking_or_Scheduling") {
+          executedStages.push("Logic / KB");
+          logicOutput = this.kb.verifyRequest(request);
+          if (logicOutput.allowed) {
+            executedStages.push("CSP Scheduler");
+            cspOutput = this.csp.scheduleRequest(request);
+            if (cspOutput.scheduled && request.route_needed && request.source) {
+              executedStages.push("Search & Navigation");
+              const dest = request.destination || cspOutput.assigned_room;
+              searchOutput = this.nav.findOperationalRoute(request.source, dest, request.weighted, request.use_heuristic);
+            }
+          } else {
+            rejectedStage = true;
+          }
+        } else if (type === "Urgent_Service_Request" || type === "Full_Service_Request") {
+          executedStages.push("ANN Priority");
+          annOutput = this.ann.evaluatePriority(request.ann_features);
+
+          executedStages.push("Logic / KB");
+          logicOutput = this.kb.verifyRequest(request);
+
+          if (logicOutput.allowed) {
+            executedStages.push("CSP Scheduler");
+            cspOutput = this.csp.scheduleRequest(request);
+            if (cspOutput.scheduled && request.route_needed && request.source) {
+              executedStages.push("Search & Navigation");
+              const dest = request.destination || cspOutput.assigned_room;
+              searchOutput = this.nav.findOperationalRoute(request.source, dest, request.weighted, request.use_heuristic);
+            }
+          } else {
+            rejectedStage = true;
+          }
+        }
+
+        executedStages.push("Final Response");
+
+        const overallStatus = logicOutput && !logicOutput.allowed ? "REJECTED" : "COMPLETED";
+        let explanation = "";
+        if (overallStatus === "REJECTED") {
+          explanation = `Access Blocked: ${logicOutput.reason}`;
+        } else {
+          const parts = [`Your campus pass (${request.request_id}) is approved and ready.`];
+          if (annOutput) {
+            parts.push(`Queue priority: ${annOutput.mlp_priority_level}.`);
+          }
+          if (cspOutput && cspOutput.scheduled) {
+            parts.push(`Reserved ${formatPlaceName(cspOutput.assigned_room)} during ${formatPlaceName(cspOutput.assigned_slot)} for Group ${cspOutput.target_group}.`);
+          }
+          if (searchOutput && searchOutput.found) {
+            parts.push(`Walk from ${formatPlaceName(searchOutput.path[0])} to ${formatPlaceName(searchOutput.path[searchOutput.path.length - 1])} (${searchOutput.total_cost} min).`);
+          }
+          explanation = parts.join(" ");
+        }
+
+        return {
+          request,
+          overallStatus,
+          executedStages,
+          rejectedStage,
+          annOutput,
+          logicOutput,
+          cspOutput,
+          searchOutput,
+          explanation
+        };
+      }
+    }
+
+    /*************************************************************************
+     * 8. GLOBAL APPLICATION STATE, PYTHON API BRIDGE & DYNAMIC HYDRATION
+     *************************************************************************/
+    const router = new SmartCampusRouter();
+    let isPythonBackendConnected = false;
+    let showWeightedMap = true;
+
+    let APP_SCHEMA = {
+      meta: {
+        title: "CampusOne · Smart University Service Portal",
+        subtitle: "Everyday Campus Navigation, Lab Access, Room Booking & Priority Helpdesk",
+        perceptron_accuracy: router.ann.perceptronAccuracy,
+        mlp_accuracy: router.ann.mlpAccuracy,
+      },
+      known_profiles: [
+        { user_id: "Ali", display_name: "Ali", role: "Student", tag: "CS Student · AI Enrolled" },
+        { user_id: "Sara", display_name: "Sara", role: "Student", tag: "Student · Missing Prereq" },
+        { user_id: "DrKhan", display_name: "Dr. Khan", role: "Instructor", tag: "AI Course Faculty" },
+        { user_id: "MrAhmed", display_name: "Mr. Ahmed", role: "Staff", tag: "Campus Admin Staff" },
+      ],
+      friendly_services: [
+        {
+          request_type: "Full_Service_Request",
+          icon: "✨",
+          title: "All-in-One Campus Pass",
+          subtitle: "Priority check + Lab booking + Walking route",
+        },
+        {
+          request_type: "Navigation_Only",
+          icon: "🧭",
+          title: "Find Directions",
+          subtitle: "Fastest walking path between buildings",
+        },
+        {
+          request_type: "Eligibility_Check",
+          icon: "🎓",
+          title: "Check Course / Lab Access",
+          subtitle: "Verify prerequisites & lab permissions",
+        },
+        {
+          request_type: "Booking_or_Scheduling",
+          icon: "📅",
+          title: "Book a Lab or Room",
+          subtitle: "Reserve a conflict-free group time slot",
+        },
+        {
+          request_type: "Urgent_Service_Request",
+          icon: "🚨",
+          title: "Urgent Help / Priority",
+          subtitle: "Fast-track urgent support or lab access",
+        },
+      ],
+      goal_templates: [
+        { id: "use_ai_lab", label: "Access & Use AI Lab (Lab 1)", template: "UsesLab({user}, Lab1)" },
+        { id: "eligible_ai", label: "Check AI Course Eligibility", template: "Eligible({user}, AI)" },
+        { id: "schedule_ai", label: "Book AI Group Session", template: "CanSchedule({user}, AI_Session)" },
+        { id: "schedule_facility", label: "Reserve General Campus Facility", template: "CanSchedule({user}, Campus_Facility)" },
+      ],
+      roles: ["Student", "Instructor", "Staff"],
+      request_types: [
+        "Full_Service_Request",
+        "Navigation_Only",
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+      ],
+      search_algorithms: [
+        { value: "A*", label: "Fastest Route — Smart Map Guidance (A*)" },
+        { value: "BFS", label: "Fewest Stops — Direct Connections (BFS)" },
+        { value: "UCS", label: "Shortest Walking Time (UCS)" },
+        { value: "DFS", label: "Depth-First Exploration (DFS Demo)" },
+        { value: "DLS", label: "Depth-Limited Search (DLS, limit=5)" },
+        { value: "IDS", label: "Iterative Deepening (IDS)" },
+        { value: "Bidirectional", label: "Meet-in-the-Middle Search (Bidirectional)" },
+        { value: "Greedy", label: "Straight-Line Direction (Greedy)" },
+        { value: "RBFS", label: "Memory-Bounded Best-First (RBFS)" },
+      ],
+      campus: CAMPUS_DATA,
+      csp: CSP_CONFIG,
+      ann_features: [
+        { id: "x1", label: "Role Weight (Student 0.35 · Instructor 0.75 · Staff 1.0)", default: 0.75 },
+        { id: "x2", label: "Service Urgency Tier (Directions 0.10 → Emergency 1.0)", default: 0.80 },
+        { id: "x3", label: "Issue Severity", default: 0.85 },
+        { id: "x4", label: "Time Sensitivity", default: 0.90 },
+        { id: "x5", label: "Current Campus Crowd Level", default: 0.75 },
+        { id: "x6", label: "Walking Distance Factor", default: 0.65 },
+        { id: "x7", label: "Eligibility Status (0 = Pending, 1 = Verified)", default: 1.00 },
+      ],
+      kb: {
+        rules: router.kb.rules,
+        entailed_facts: Array.from(router.kb.entailedFacts),
+        derivation_log: router.kb.derivationLog,
+      },
+      default_kb_query: "Eligible(Sara, AI)",
+      default_preset_id: "REQ-106",
+      sample_requests: SAMPLE_REQUESTS,
+    };
+
+    async function callPythonApi(endpoint, method = 'GET', body = null) {
+      const options = {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+      };
+      if (body !== null) {
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(endpoint, options);
+      const data = await response.json();
+      if (!response.ok || data.ok === false) {
+        throw new Error(data.error || `Server error (${response.status})`);
+      }
+      return data;
+    }
+
+    function adaptPythonPipelineResult(pyRes, rawReq) {
+      return {
+        request: {
+          request_id: pyRes.request_id || rawReq.request_id || 'REQ-CUSTOM',
+          user_id: pyRes.user_id || rawReq.user_id,
+          role: pyRes.role || rawReq.role,
+          request_type: pyRes.request_type || rawReq.request_type,
+        },
+        overallStatus: pyRes.overall_status,
+        executedStages: pyRes.pipeline_executed || [],
+        rejectedStage: pyRes.overall_status === 'REJECTED',
+        annOutput: pyRes.priority_summary || null,
+        logicOutput: pyRes.eligibility_result || null,
+        cspOutput: pyRes.assignment_result || null,
+        searchOutput: pyRes.route_result || null,
+        explanation: pyRes.explanation || '',
+      };
+    }
+
+    async function bootstrapApplicationState() {
+      const badge = document.getElementById('modelStatusBadge');
+      const dot = document.getElementById('modelStatusDot');
+      const text = document.getElementById('modelStatusText');
+
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          const bootData = await callPythonApi('/api/bootstrap', 'GET');
+          if (bootData && bootData.ok) {
+            isPythonBackendConnected = true;
+            APP_SCHEMA = { ...APP_SCHEMA, ...bootData };
+            badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+            dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+            text.textContent = "Python Backend Connected (src/*)";
+            return;
+          }
+        }
+      } catch (err) {
+        isPythonBackendConnected = false;
+      }
+
+      isPythonBackendConnected = false;
+      badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800";
+      dot.className = "w-2 h-2 rounded-full bg-indigo-500";
+      text.textContent = "Standalone Portal Ready";
+    }
+
+    function syncGoalQueryWithUser() {
+      const userId = (document.getElementById('userIdInput').value || 'Ali').trim();
+      const tpl = document.getElementById('goalTemplateSelect')?.value;
+      if (tpl) {
+        document.getElementById('queryInput').value = tpl.replace(/\{user\}/g, userId);
+      }
+    }
+
+    function syncPillSelections() {
+      const sev = Number(document.getElementById('severityInput').value || 0.5);
+      const crowd = Number(document.getElementById('crowdInput').value || 0.5);
+
+      document.querySelectorAll('.urg-pill').forEach(btn => {
+        const bSev = Number(btn.dataset.sev);
+        const active = Math.abs(bSev - sev) < 0.14;
+        btn.className = active
+          ? "urg-pill py-1.5 px-2 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-semibold shadow-sm transition"
+          : "urg-pill py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-400 text-xs font-semibold transition";
+      });
+
+      document.querySelectorAll('.crowd-pill').forEach(btn => {
+        const bCrowd = Number(btn.dataset.crowd);
+        const active = Math.abs(bCrowd - crowd) < 0.14;
+        btn.className = active
+          ? "crowd-pill py-1.5 px-2 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-semibold shadow-sm transition"
+          : "crowd-pill py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-400 text-xs font-semibold transition";
+      });
+
+      const currentType = document.getElementById('reqTypeInput').value;
+      document.querySelectorAll('.service-card-btn').forEach(card => {
+        const isSelected = card.dataset.serviceType === currentType;
+        card.className = isSelected
+          ? "service-card-btn text-left p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 transition"
+          : "service-card-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 transition";
+      });
+    }
+
+    function hydrateDynamicControls() {
+      if (APP_SCHEMA.meta?.title) {
+        document.getElementById('appHeaderTitle').textContent = APP_SCHEMA.meta.title;
+      }
+      if (APP_SCHEMA.meta?.subtitle) {
+        document.getElementById('appHeaderSubtitle').textContent = APP_SCHEMA.meta.subtitle;
+      }
+
+      const profiles = APP_SCHEMA.known_profiles || [];
+      document.getElementById('quickProfilesContainer').innerHTML = profiles.map(p => `
+        <button type="button" data-prof-id="${p.user_id}" data-prof-role="${p.role}"
+          class="profile-chip px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-medium flex items-center gap-1.5 transition">
+          <span class="font-bold text-slate-800 dark:text-slate-100">${p.display_name}</span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400">(${p.role})</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.profile-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('userIdInput').value = chip.dataset.profId;
+          document.getElementById('roleInput').value = chip.dataset.profRole;
+          syncGoalQueryWithUser();
+          showToast(`Active campus profile set to ${chip.dataset.profId} (${chip.dataset.profRole})`);
+        });
+      });
+
+      document.getElementById('roleInput').innerHTML = APP_SCHEMA.roles
+        .map(r => `<option value="${r}">${r}</option>`)
+        .join('');
+
+      document.getElementById('reqTypeInput').innerHTML = APP_SCHEMA.request_types
+        .map(t => `<option value="${t}">${t}</option>`)
+        .join('');
+
+      const friendlyServices = APP_SCHEMA.friendly_services || [];
+      document.getElementById('serviceTypeCards').innerHTML = friendlyServices.map(s => `
+        <button type="button" data-service-type="${s.request_type}" class="service-card-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 transition">
+          <div class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>${s.icon}</span>
+            <span>${s.title}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">${s.subtitle}</div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.service-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('reqTypeInput').value = btn.dataset.serviceType;
+          updateFormVisibility();
+          syncPillSelections();
+        });
+      });
+
+      const goalTemplates = APP_SCHEMA.goal_templates || [];
+      document.getElementById('goalTemplateSelect').innerHTML = goalTemplates
+        .map(g => `<option value="${g.template}">${g.label}</option>`)
+        .join('');
+
+      const locations = APP_SCHEMA.campus.locations || [];
+      document.querySelectorAll('.location-select').forEach(sel => {
+        sel.innerHTML = locations
+          .map(loc => `<option value="${loc}">${formatPlaceName(loc)}</option>`)
+          .join('');
+      });
+      if (locations.length > 0) {
+        document.getElementById('sourceInput').value = locations[0];
+        document.getElementById('destInput').value = locations[locations.length - 1];
+        document.getElementById('mapSourceSelect').value = locations[0];
+        document.getElementById('mapDestSelect').value = locations[locations.length - 1];
+      }
+
+      document.getElementById('mapAlgoSelect').innerHTML = APP_SCHEMA.search_algorithms
+        .map(a => `<option value="${a.value}">${a.label}</option>`)
+        .join('');
+
+      const groups = APP_SCHEMA.csp.variables || [];
+      document.querySelectorAll('.csp-group-select').forEach(sel => {
+        sel.innerHTML = groups
+          .map(g => `<option value="${g}">Group ${g}</option>`)
+          .join('');
+      });
+
+      const services = APP_SCHEMA.csp.rooms_by_service || {};
+      document.getElementById('serviceCategoryInput').innerHTML = Object.entries(services)
+        .map(([cat, room]) => `<option value="${cat}">${formatPlaceName(room)}</option>`)
+        .join('');
+
+      const slots = APP_SCHEMA.csp.time_slots || [];
+      document.getElementById('cspPreferredSlot').innerHTML =
+        `<option value="">Automatic Best Time</option>` +
+        slots.map(s => `<option value="${s}">${formatPlaceName(s)}</option>`).join('');
+
+      document.getElementById('kbDirectQueryInput').value = APP_SCHEMA.default_kb_query || '';
+
+      renderPresetButtons();
+      const presets = APP_SCHEMA.sample_requests || [];
+      const defaultPreset =
+        presets.find(p => p.request_id === APP_SCHEMA.default_preset_id) || presets[0];
+      if (defaultPreset) {
+        loadPresetIntoForm(defaultPreset);
+      }
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById('presetButtonsContainer');
+      const presets = APP_SCHEMA.sample_requests || [];
+      const friendlyTitles = {
+        "REQ-101": "Walk from Bus Stop to AI Lab",
+        "REQ-102": "Check Ali's AI Course Eligibility",
+        "REQ-103": "Check Sara's AI Eligibility",
+        "REQ-104": "Dr. Khan Books Lab + Directions",
+        "REQ-105": "Sara Urgent Lab Request (Blocked)",
+        "REQ-106": "Ali Full Lab Pass + Route",
+        "REQ-107": "Staff Shortest-Stops Route",
+      };
+
+      container.innerHTML = presets.map((req, idx) => `
+        <button type="button" data-preset-idx="${idx}" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${friendlyTitles[req.request_id] || req.request_id}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
+            <span>${req.user_id} · ${req.role}</span>
+            <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Try →</span>
+          </div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sample = presets[Number(btn.dataset.presetIdx)];
+          loadPresetIntoForm(sample);
+          executeFormRequest();
+        });
+      });
+    }
+
+    function updateFormVisibility() {
+      const type = document.getElementById('reqTypeInput').value;
+      const logicCsp = document.getElementById('logicCspFields');
+      const cspSub = document.getElementById('cspSubFields');
+      const annFields = document.getElementById('annFeatureFields');
+      const navFields = document.getElementById('navigationFields');
+      const destContainer = document.getElementById('destContainer');
+      const routeNeeded = document.getElementById('routeNeededCheckbox');
+
+      logicCsp.classList.toggle('hidden', type === 'Navigation_Only');
+      cspSub.classList.toggle('hidden', type === 'Navigation_Only' || type === 'Eligibility_Check');
+      annFields.classList.toggle('hidden', !(type === 'Urgent_Service_Request' || type === 'Full_Service_Request'));
+      navFields.classList.toggle('hidden', type === 'Eligibility_Check');
+
+      if (type === 'Navigation_Only') {
+        routeNeeded.checked = true;
+        destContainer.classList.remove('hidden');
+      } else {
+        destContainer.classList.add('hidden');
+      }
+      document.getElementById('routeEndpointsBox').classList.toggle('hidden', !routeNeeded.checked);
+    }
+
+    function loadPresetIntoForm(req) {
+      document.getElementById('reqIdInput').value = req.request_id || 'REQ-CUSTOM';
+      document.getElementById('userIdInput').value = req.user_id || 'Ali';
+      document.getElementById('roleInput').value = req.role || 'Student';
+      document.getElementById('reqTypeInput').value = req.request_type || 'Full_Service_Request';
+
+      if (req.query) {
+        document.getElementById('queryInput').value = req.query;
+        const goalSel = document.getElementById('goalTemplateSelect');
+        const matchedOpt = Array.from(goalSel.options).find(
+          opt => opt.value.replace(/\{user\}/g, req.user_id) === req.query
+        );
+        if (matchedOpt) goalSel.value = matchedOpt.value;
+      } else {
+        syncGoalQueryWithUser();
+      }
+
+      if (req.target_group) document.getElementById('groupInput').value = req.target_group;
+      if (req.service_category) document.getElementById('serviceCategoryInput').value = req.service_category;
+      if (req.severity !== undefined) document.getElementById('severityInput').value = req.severity;
+      if (req.time_sensitivity !== undefined) document.getElementById('timeSensInput').value = req.time_sensitivity;
+      if (req.crowd_level !== undefined) document.getElementById('crowdInput').value = req.crowd_level;
+      if (req.source) document.getElementById('sourceInput').value = req.source;
+      if (req.destination) document.getElementById('destInput').value = req.destination;
+
+      document.getElementById('routeNeededCheckbox').checked = Boolean(
+        req.route_needed ?? (req.request_type === 'Navigation_Only' || req.request_type === 'Full_Service_Request')
+      );
+      document.getElementById('weightedCheckbox').checked = Boolean(req.weighted ?? true);
+      document.getElementById('heuristicCheckbox').checked = Boolean(req.use_heuristic ?? true);
+      updateFormVisibility();
+      syncPillSelections();
+    }
+
+    function renderPipelineStrip(result) {
+      const allStages = [
+        "Input & Preprocessing",
+        "Request Router",
+        "ANN Priority",
+        "Logic / KB",
+        "CSP Scheduler",
+        "Search & Navigation",
+        "Final Response"
+      ];
+
+      document.getElementById('pipelineTypeBadge').textContent = result.request.request_type;
+      const strip = document.getElementById('pipelineVisualStrip');
+      strip.innerHTML = allStages.map(stage => {
+        const isExecuted = result.executedStages.includes(stage);
+        const isBlockedGate = stage === "Logic / KB" && result.rejectedStage;
+        let cardClass = "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 opacity-60";
+        let statusTag = "Skipped";
+
+        if (isBlockedGate) {
+          cardClass = "border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shadow-sm";
+          statusTag = "Blocked ✖";
+        } else if (isExecuted) {
+          cardClass = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 shadow-sm";
+          statusTag = "Executed ✓";
+        }
+
+        return `
+          <div class="rounded-xl border p-2.5 flex flex-col justify-between transition ${cardClass}">
+            <span class="text-[11px] font-bold leading-snug">${stage}</span>
+            <span class="text-[10px] font-mono mt-1.5 font-semibold">${statusTag}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFinalResponseCard(result) {
+      const container = document.getElementById('finalResponseContainer');
+      const isRejected = result.overallStatus === "REJECTED";
+      const statusBadge = isRejected
+        ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border border-rose-300 dark:border-rose-800">Action Blocked</span>`
+        : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Approved &amp; Ready</span>`;
+
+      const passTiles = [];
+      if (result.annOutput) {
+        passTiles.push(`
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Queue Priority</span>
+            <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${result.annOutput.mlp_priority_level}</span>
+          </div>
+        `);
+      }
+      if (result.logicOutput) {
+        passTiles.push(`
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Access &amp; Eligibility</span>
+            <span class="text-sm font-bold ${result.logicOutput.allowed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${result.logicOutput.allowed ? 'Verified ✓' : 'Not Eligible ✖'}
+            </span>
+          </div>
+        `);
+      }
+      if (result.cspOutput && result.cspOutput.scheduled) {
+        passTiles.push(`
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Reserved Room &amp; Time</span>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">${formatPlaceName(result.cspOutput.assigned_room)} · ${formatPlaceName(result.cspOutput.assigned_slot)}</span>
+          </div>
+        `);
+      }
+      if (result.searchOutput && result.searchOutput.found) {
+        passTiles.push(`
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Estimated Walk</span>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">${result.searchOutput.total_cost} min (${result.searchOutput.hops} stops)</span>
+          </div>
+        `);
+      }
+
+      let friendlyRouteHtml = '';
+      if (result.searchOutput && result.searchOutput.found) {
+        const prettyPath = result.searchOutput.path.map(formatPlaceName).join('  →  ');
+        friendlyRouteHtml = `
+          <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-3.5 space-y-1">
+            <div class="text-xs font-bold text-indigo-800 dark:text-indigo-300">🧭 Recommended Walking Route</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${prettyPath}</div>
+          </div>
+        `;
+      }
+
+      let modulesHtml = '';
+      if (result.annOutput) {
+        const ann = result.annOutput;
+        const barsHtml = Object.entries(ann.mlp_probabilities).map(([cls, prob]) => `
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-medium">${cls}</span>
+              <span class="code-font">${(prob * 100).toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${(prob * 100).toFixed(1)}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        modulesHtml += `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">ANN Priority Classifier</h4>
+              <span class="text-xs font-bold">MLP: ${ann.mlp_priority_level} (${(ann.mlp_confidence * 100).toFixed(1)}%)</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">
+              Binary Perceptron: <strong>${ann.perceptron_label}</strong> (net z = <span class="code-font">${ann.perceptron_net_score}</span>)
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">${barsHtml}</div>
+          </div>
+        `;
+      }
+
+      if (result.logicOutput) {
+        const kb = result.logicOutput;
+        const proofLine = (kb.proof_trace && kb.proof_trace.length > 0)
+          ? `<div class="text-[11px] code-font text-slate-500 dark:text-slate-400">Derivation: ${kb.proof_trace[kb.proof_trace.length - 1]}</div>`
+          : '';
+        modulesHtml += `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">FOL Knowledge Base Gatekeeper</h4>
+              <span class="text-xs font-bold">${kb.status}</span>
+            </div>
+            <div class="text-xs code-font text-slate-600 dark:text-slate-300">Predicate: ${kb.query}</div>
+            ${proofLine}
+          </div>
+        `;
+      }
+
+      if (result.cspOutput) {
+        const csp = result.cspOutput;
+        modulesHtml += `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 space-y-1">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">CSP Constraint Solver</h4>
+            <div class="text-xs text-slate-600 dark:text-slate-300">
+              Heuristics: <strong>${csp.heuristics_used}</strong> • Backtracks: <strong>${csp.backtracks}</strong> • Pruned: <strong>${csp.values_pruned}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      if (result.searchOutput && result.searchOutput.found) {
+        const nav = result.searchOutput;
+        modulesHtml += `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 space-y-1">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Graph Search Engine</h4>
+            <div class="text-xs text-slate-600 dark:text-slate-300">
+              Algorithm: <strong>${nav.algorithm}</strong> • Nodes Expanded: <strong>${nav.nodes_expanded}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+          <div>
+            <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Campus Service Pass · #${result.request.request_id}</div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+              ${result.request.user_id} <span class="text-xs font-normal text-slate-500">(${result.request.role})</span>
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            ${statusBadge}
+            <button id="copyReportBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              📋 Copy Pass
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl ${
+          isRejected
+            ? 'bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+            : 'bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-slate-100'
+        } text-xs sm:text-sm leading-relaxed">
+          ${result.explanation}
+        </div>
+
+        ${passTiles.length > 0 ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${passTiles.join('')}</div>` : ''}
+        ${friendlyRouteHtml}
+
+        ${modulesHtml ? `
+          <details class="pt-1">
+            <summary class="cursor-pointer text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 select-none">
+              ▸ Show Technical AI Breakdown (ANN, FOL Rules, CSP &amp; Search Stats)
+            </summary>
+            <div class="space-y-2.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              ${modulesHtml}
+            </div>
+          </details>
+        ` : ''}
+      `;
+
+      const copyBtn = document.getElementById('copyReportBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const summaryText = [
+            `CampusOne Service Pass [${result.request.request_id}]`,
+            `User: ${result.request.user_id} (${result.request.role})`,
+            `Status: ${result.overallStatus}`,
+            `Summary: ${result.explanation}`
+          ].join('\n');
+          copyTextToClipboard(summaryText);
+        });
+      }
+    }
+
+    async function executeFormRequest() {
+      try {
+        const rawReq = {
+          request_id: document.getElementById('reqIdInput').value,
+          user_id: document.getElementById('userIdInput').value,
+          role: document.getElementById('roleInput').value,
+          request_type: document.getElementById('reqTypeInput').value,
+          query: document.getElementById('queryInput').value,
+          target_group: document.getElementById('groupInput').value,
+          service_category: document.getElementById('serviceCategoryInput').value,
+          severity: parseFloat(document.getElementById('severityInput').value),
+          time_sensitivity: parseFloat(document.getElementById('timeSensInput').value),
+          crowd_level: parseFloat(document.getElementById('crowdInput').value),
+          route_needed: document.getElementById('routeNeededCheckbox').checked,
+          source: document.getElementById('sourceInput').value,
+          destination: document.getElementById('destInput').value,
+          weighted: document.getElementById('weightedCheckbox').checked,
+          use_heuristic: document.getElementById('heuristicCheckbox').checked
+        };
+
+        let result;
+        if (isPythonBackendConnected) {
+          const apiData = await callPythonApi('/api/process', 'POST', rawReq);
+          result = adaptPythonPipelineResult(apiData.result, rawReq);
+        } else {
+          result = router.processRequest(rawReq);
+        }
+
+        renderPipelineStrip(result);
+        renderFinalResponseCard(result);
+
+        if (result.searchOutput && result.searchOutput.found) {
+          renderCampusMapSvg(result.searchOutput.path);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    /*************************************************************************
+     * 9. SVG CAMPUS MAP RENDERER & SEARCH LAB
+     *************************************************************************/
+    let mapClickSetsStart = true;
+
+    function renderCampusMapSvg(highlightPath = []) {
+      const svg = document.getElementById('campusMapSvg');
+      if (!svg) return;
+
+      const campusGraph = APP_SCHEMA.campus;
+      const padX = 75, padY = 55;
+      const scaleX = 71, scaleY = 72;
+      const maxY = 5;
+
+      const toScreen = ([gx, gy]) => [
+        padX + gx * scaleX,
+        padY + (maxY - gy) * scaleY
+      ];
+
+      const pathEdges = new Set();
+      for (let i = 0; i < highlightPath.length - 1; i++) {
+        pathEdges.add(`${highlightPath[i]}|${highlightPath[i + 1]}`);
+        pathEdges.add(`${highlightPath[i + 1]}|${highlightPath[i]}`);
+      }
+      const pathNodes = new Set(highlightPath);
+
+      const edges = showWeightedMap
+        ? campusGraph.weighted_edges
+        : campusGraph.unweighted_edges.map(([u, v]) => [u, v, null]);
+
+      let svgContent = '';
+
+      // Draw Edges
+      edges.forEach(([u, v, weight]) => {
+        const [x1, y1] = toScreen(campusGraph.coordinates[u]);
+        const [x2, y2] = toScreen(campusGraph.coordinates[v]);
+        const isHighlighted = pathEdges.has(`${u}|${v}`);
+
+        svgContent += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${isHighlighted ? '#4f46e5' : '#94a3b8'}"
+            stroke-width="${isHighlighted ? '4.5' : '2'}"
+            stroke-opacity="${isHighlighted ? '1' : '0.55'}" />
+        `;
+
+        if (showWeightedMap && weight !== null) {
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          svgContent += `
+            <rect x="${mx - 11}" y="${my - 9}" width="22" height="18" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${weight}</text>
+          `;
+        }
+      });
+
+      // Draw Nodes
+      campusGraph.locations.forEach(loc => {
+        const coord = campusGraph.coordinates[loc];
+        const [cx, cy] = toScreen(coord);
+        const isStart = highlightPath[0] === loc;
+        const isEnd = highlightPath.length > 0 && highlightPath[highlightPath.length - 1] === loc;
+        const inPath = pathNodes.has(loc);
+
+        let fill = '#fefce8';
+        let stroke = '#64748b';
+        let textFill = '#0f172a';
+        if (isStart) {
+          fill = '#10b981';
+          stroke = '#047857';
+          textFill = '#ffffff';
+        } else if (isEnd) {
+          fill = '#f43f5e';
+          stroke = '#be123c';
+          textFill = '#ffffff';
+        } else if (inPath) {
+          fill = '#e0e7ff';
+          stroke = '#4f46e5';
+          textFill = '#1e1b4b';
+        }
+
+        const labelText = formatPlaceName(loc);
+        const boxWidth = Math.max(88, labelText.length * 7 + 16);
+
+        svgContent += `
+          <g class="map-node-group cursor-pointer" data-loc="${loc}">
+            <rect x="${cx - boxWidth / 2}" y="${cy - 20}" width="${boxWidth}" height="${showWeightedMap ? 40 : 30}" rx="10"
+              fill="${fill}" stroke="${stroke}" stroke-width="${inPath ? '2.5' : '1.5'}" />
+            <text x="${cx}" y="${showWeightedMap ? cy - 3 : cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${textFill}">
+              ${labelText}
+            </text>
+            ${showWeightedMap ? `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="10" font-weight="600" fill="${isStart || isEnd ? '#f8fafc' : '#64748b'}">(${coord[0]},${coord[1]})</text>` : ''}
+          </g>
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+
+      svg.querySelectorAll('.map-node-group').forEach(nodeEl => {
+        nodeEl.addEventListener('click', () => {
+          const clickedLoc = nodeEl.dataset.loc;
+          const srcSel = document.getElementById('mapSourceSelect');
+          const dstSel = document.getElementById('mapDestSelect');
+          if (mapClickSetsStart) {
+            srcSel.value = clickedLoc;
+            showToast(`Start set to ${formatPlaceName(clickedLoc)}. Click another building for destination.`);
+          } else {
+            dstSel.value = clickedLoc;
+            updateSearchLab();
+          }
+          mapClickSetsStart = !mapClickSetsStart;
+        });
+      });
+    }
+
+    async function updateSearchLab() {
+      const source = document.getElementById('mapSourceSelect').value;
+      const dest = document.getElementById('mapDestSelect').value;
+      const algo = document.getElementById('mapAlgoSelect').value;
+
+      let selectedRes;
+      let allResults;
+
+      if (isPythonBackendConnected) {
+        const apiData = await callPythonApi('/api/search', 'POST', {
+          source,
+          destination: dest,
+          algorithm: algo
+        });
+        selectedRes = apiData.selected;
+        const operationalNames = new Set([
+          "BFS (Unweighted)",
+          "A* (Weighted + Euclidean Heuristic)",
+          "UCS (Weighted Fallback)"
+        ]);
+        allResults = apiData.comparisons.map(item => ({
+          ...item,
+          category: operationalNames.has(item.algorithm) ? "Operational" : "Comparison"
+        }));
+      } else {
+        selectedRes = router.nav.runByName(algo, source, dest);
+        allResults = router.nav.compareAll(source, dest);
+      }
+
+      renderCampusMapSvg(selectedRes.path);
+
+      document.getElementById('mapActiveResultBox').innerHTML = `
+        <div class="font-bold text-indigo-700 dark:text-indigo-300">${selectedRes.algorithm}</div>
+        <div><strong>Route:</strong> ${selectedRes.found ? selectedRes.path.map(formatPlaceName).join(' → ') : 'No path found'}</div>
+        <div><strong>Walking Time:</strong> ${selectedRes.total_cost ?? '-'} min | <strong>Stops:</strong> ${selectedRes.hops ?? '-'} | <strong>Checked:</strong> ${selectedRes.nodes_expanded}</div>
+      `;
+
+      document.getElementById('searchComparisonTbody').innerHTML = allResults.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">${r.algorithm}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+              r.category === 'Operational'
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            }">${r.category}</span>
+          </td>
+          <td class="py-2.5 px-3 code-font font-bold">${r.found ? r.total_cost : '-'}</td>
+          <td class="py-2.5 px-3 code-font">${r.found ? r.hops : '-'}</td>
+          <td class="py-2.5 px-3 code-font">${r.nodes_expanded}</td>
+          <td class="py-2.5 px-3 text-xs text-indigo-600 dark:text-indigo-400">${r.found ? r.path.map(formatPlaceName).join(' → ') : 'Not Found'}</td>
+        </tr>
+      `).join('');
+    }
+
+    /*************************************************************************
+     * 10. FOL KNOWLEDGE BASE TAB RENDERER
+     *************************************************************************/
+    async function renderKnowledgeBaseTab(overrideKbState = null) {
+      let kbState = overrideKbState;
+      if (!kbState) {
+        kbState = isPythonBackendConnected
+          ? await callPythonApi('/api/kb/state', 'GET')
+          : APP_SCHEMA.kb;
+      }
+
+      const rules = kbState.rules || [];
+      const entailedFacts = new Set(kbState.entailed_facts || []);
+      const derivationLog = kbState.derivation_log || [];
+
+      document.getElementById('kbRulesList').innerHTML = rules.map(r => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="font-bold text-indigo-600 dark:text-indigo-400 code-font">${r.id}: ${r.antecedents.join(' & ')} ⇒ ${r.consequent}</div>
+          <div class="text-slate-500 dark:text-slate-400 mt-0.5">${r.description}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('entailedCountBadge').textContent = `${entailedFacts.size} Verified Records`;
+
+      document.getElementById('kbDerivationLog').innerHTML = derivationLog.map(entry => {
+        const isDerived = entry.type === 'DERIVED';
+        return `
+          <div class="p-2.5 rounded-xl border text-xs code-font flex items-center justify-between gap-2 ${
+            isDerived
+              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300'
+          }">
+            <span>${entry.text}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${
+              isDerived ? 'bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+            }">${entry.ruleId}</span>
+          </div>
+        `;
+      }).join('');
+
+      const qVal = document.getElementById('kbDirectQueryInput').value.trim();
+      if (qVal) {
+        try {
+          if (isPythonBackendConnected) {
+            const qRes = await callPythonApi('/api/kb/query', 'POST', { query: qVal });
+            document.getElementById('kbDirectQueryResult').innerHTML = qRes.entailed
+              ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ APPROVED:</span> '${qRes.query}' is verified in campus records.`
+              : `<span class="text-rose-600 dark:text-rose-400 font-bold">✖ NOT VERIFIED:</span> '${qRes.query}' cannot be proven yet.`;
+          } else {
+            const normQuery = router.kb.normalizeAtom(qVal);
+            const isTrue = entailedFacts.has(normQuery);
+            document.getElementById('kbDirectQueryResult').innerHTML = isTrue
+              ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ APPROVED:</span> '${normQuery}' is verified in campus records.`
+              : `<span class="text-rose-600 dark:text-rose-400 font-bold">✖ NOT VERIFIED:</span> '${normQuery}' cannot be proven yet.`;
+          }
+        } catch (e) {
+          document.getElementById('kbDirectQueryResult').innerHTML = `<span class="text-rose-500">${e.message}</span>`;
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 11. CSP GRAPH & SCHEDULER TAB RENDERER
+     *************************************************************************/
+    async function renderCspTab() {
+      const cspSchema = APP_SCHEMA.csp;
+      const pinGroup = document.getElementById('cspPinGroup').value;
+      const prefSlot = document.getElementById('cspPreferredSlot').value || null;
+      const serviceCategory = document.getElementById('serviceCategoryInput').value || Object.keys(cspSchema.rooms_by_service)[0];
+      const payload = {
+        target_group: pinGroup,
+        preferred_slot: prefSlot,
+        service_category: serviceCategory
+      };
+
+      let cspResult;
+      if (isPythonBackendConnected) {
+        const apiData = await callPythonApi('/api/csp/solve', 'POST', payload);
+        cspResult = apiData.csp;
+      } else {
+        cspResult = router.csp.scheduleRequest(payload);
+      }
+
+      const vars = cspSchema.variables || [];
+      const positions = {};
+      vars.forEach((v, idx) => {
+        const angle = ((2 * Math.PI * idx) / Math.max(1, vars.length)) - Math.PI * 0.75;
+        positions[v] = [
+          Math.round(380 + 275 * Math.cos(angle)),
+          Math.round(160 + 105 * Math.sin(angle))
+        ];
+      });
+
+      const svg = document.getElementById('cspGraphSvg');
+      let svgHtml = `
+        <defs>
+          <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="26" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#2563eb" />
+          </marker>
+        </defs>
+      `;
+
+      (cspSchema.constraints || []).forEach(c => {
+        if (!positions[c.var1] || !positions[c.var2]) return;
+        const [x1, y1] = positions[c.var1];
+        const [x2, y2] = positions[c.var2];
+        let color = '#ef4444';
+        if (c.label === 'examiner_clash') color = '#9333ea';
+        else if (c.label === 'supervisor_clash') color = '#f59e0b';
+        else if (c.op === '<') color = '#2563eb';
+
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 - 6;
+        const marker = c.op === '<' ? 'marker-end="url(#blueArrow)"' : '';
+
+        svgHtml += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" ${marker} />
+          <text x="${mx}" y="${my}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">
+            ${c.op === '<' ? '< precedence' : c.label === 'group_clash' ? '!=' : '!= ' + c.label.replace('_', ' ')}
+          </text>
+        `;
+      });
+
+      vars.forEach(v => {
+        const [cx, cy] = positions[v];
+        const assigned = cspResult.full_schedule ? cspResult.full_schedule[v].split(' ')[0] : '';
+        const isPinned = v === pinGroup;
+        svgHtml += `
+          <g>
+            <rect x="${cx - 42}" y="${cy - 24}" width="84" height="48" rx="12"
+              fill="${isPinned ? '#dbeafe' : '#eff6ff'}" stroke="${isPinned ? '#1d4ed8' : '#3b82f6'}" stroke-width="${isPinned ? '3' : '2'}" />
+            <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">${v}</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">${formatPlaceName(assigned)}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = svgHtml;
+
+      const outputEl = document.getElementById('cspScheduleOutput');
+      const rowsHtml = Object.entries(cspResult.full_schedule).map(([grp, slot]) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border ${
+          grp === pinGroup
+            ? 'border-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
+            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50'
+        } text-xs">
+          <span class="font-bold">Group ${grp}</span>
+          <span class="font-semibold text-emerald-700 dark:text-emerald-300">${formatPlaceName(slot)}</span>
+        </div>
+      `).join('');
+
+      outputEl.innerHTML = `
+        ${cspResult.relaxed_note ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">${cspResult.relaxed_note}</div>` : ''}
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          Solver Backtracks: <strong>${cspResult.backtracks}</strong> • Conflicts Pruned: <strong>${cspResult.values_pruned}</strong>
+        </div>
+        <div class="space-y-1.5">${rowsHtml}</div>
+      `;
+    }
+
+    /*************************************************************************
+     * 12. ANN SANDBOX TAB RENDERER
+     *************************************************************************/
+    function initAnnSandbox() {
+      const sliderDefs = APP_SCHEMA.ann_features || [];
+      const container = document.getElementById('annSlidersContainer');
+      container.innerHTML = sliderDefs.map((item, idx) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium">${item.label}</span>
+            <span id="annValLabel_${idx}" class="code-font font-bold text-indigo-600 dark:text-indigo-400">${Number(item.default).toFixed(2)}</span>
+          </div>
+          <input type="range" min="0" max="1" step="0.05" value="${item.default}" data-ann-idx="${idx}"
+            class="ann-slider w-full accent-indigo-600 cursor-pointer" />
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.ann-slider').forEach(slider => {
+        slider.addEventListener('input', () => {
+          document.getElementById(`annValLabel_${slider.dataset.annIdx}`).textContent = Number(slider.value).toFixed(2);
+          updateAnnSandbox();
+        });
+      });
+
+      updateAnnSandbox();
+    }
+
+    async function updateAnnSandbox() {
+      const features = Array.from(document.querySelectorAll('.ann-slider')).map(s => Number(s.value));
+      let res;
+      if (isPythonBackendConnected) {
+        const apiData = await callPythonApi('/api/ann/predict', 'POST', { features });
+        res = apiData.ann;
+      } else {
+        res = router.ann.evaluatePriority(features);
+      }
+
+      const svg = document.getElementById('annArchSvg');
+      const layerX = [110, 310, 490, 650];
+      const inputY = [35, 75, 115, 155, 195, 235, 275];
+      const h1Y = [65, 125, 185, 245];
+      const h2Y = [85, 155, 225];
+      const outY = [65, 125, 185, 245];
+
+      let html = '';
+      inputY.forEach(y1 => h1Y.forEach(y2 => {
+        html += `<line x1="${layerX[0]}" y1="${y1}" x2="${layerX[1]}" y2="${y2}" stroke="#cbd5e1" stroke-width="1" />`;
+      }));
+      h1Y.forEach(y1 => h2Y.forEach(y2 => {
+        html += `<line x1="${layerX[1]}" y1="${y1}" x2="${layerX[2]}" y2="${y2}" stroke="#cbd5e1" stroke-width="1.2" />`;
+      }));
+      h2Y.forEach(y1 => outY.forEach(y2 => {
+        html += `<line x1="${layerX[2]}" y1="${y1}" x2="${layerX[3]}" y2="${y2}" stroke="#cbd5e1" stroke-width="1.2" />`;
+      }));
+
+      inputY.forEach((y, i) => {
+        html += `
+          <circle cx="${layerX[0]}" cy="${y}" r="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+          <text x="${layerX[0]}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">x${i + 1}</text>
+        `;
+      });
+
+      h1Y.forEach((y, j) => {
+        html += `
+          <circle cx="${layerX[1]}" cy="${y}" r="17" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" />
+          <text x="${layerX[1]}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#4c1d95">h1_${j + 1}</text>
+        `;
+      });
+
+      h2Y.forEach((y, k) => {
+        html += `
+          <circle cx="${layerX[2]}" cy="${y}" r="17" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" />
+          <text x="${layerX[2]}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#4c1d95">h2_${k + 1}</text>
+        `;
+      });
+
+      PRIORITY_CLASSES.forEach((cls, c) => {
+        const isWinner = res.mlp_priority_level === cls;
+        html += `
+          <rect x="${layerX[3] - 38}" y="${outY[c] - 15}" width="76" height="30" rx="9"
+            fill="${isWinner ? '#10b981' : '#ecfdf5'}" stroke="${isWinner ? '#047857' : '#6ee7b7'}" stroke-width="2" />
+          <text x="${layerX[3]}" y="${outY[c] + 4}" text-anchor="middle" font-size="11" font-weight="700"
+            fill="${isWinner ? '#ffffff' : '#065f46'}">${cls}</text>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      document.getElementById('annLivePredictionCards').innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold uppercase text-slate-400">Urgency Triage Check (Perceptron)</div>
+          <div class="text-lg font-extrabold ${res.perceptron_urgent_binary === 1 ? 'text-rose-600' : 'text-emerald-600'}">
+            ${res.perceptron_label}
+          </div>
+          <div class="text-xs text-slate-500">Weighted Score z = <span class="code-font font-bold">${res.perceptron_net_score}</span></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold uppercase text-slate-400">Recommended Queue Tier (MLP)</div>
+          <div class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+            ${res.mlp_priority_level} (${(res.mlp_confidence * 100).toFixed(1)}%)
+          </div>
+          <div class="text-xs text-slate-500">Confidence across Urgent, High, Normal &amp; Low</div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 13. INITIALIZATION & EVENT LISTENERS
+     *************************************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      // Top Navigation Tab Switcher
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition";
+          });
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap transition";
+
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.add('hidden');
+          });
+          const activePanel = document.getElementById(`tab-${targetTab}`);
+          if (activePanel) {
+            activePanel.classList.remove('hidden');
+          }
+
+          if (targetTab === 'map') updateSearchLab();
+          else if (targetTab === 'kb') renderKnowledgeBaseTab();
+          else if (targetTab === 'csp') renderCspTab();
+          else if (targetTab === 'ann') updateAnnSandbox();
+        });
+      });
+
+      // Dark / Light Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.contains('dark');
+        showToast(isDark ? 'Switched to Dark Mode' : 'Switched to Light Mode');
+      });
+
+      // Form Controls
+      document.getElementById('reqTypeInput').addEventListener('change', () => {
+        updateFormVisibility();
+        syncPillSelections();
+      });
+      document.getElementById('userIdInput').addEventListener('input', syncGoalQueryWithUser);
+      document.getElementById('goalTemplateSelect').addEventListener('change', syncGoalQueryWithUser);
+      document.getElementById('toggleRawQueryBtn').addEventListener('click', () => {
+        document.getElementById('queryInput').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.urg-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('severityInput').value = btn.dataset.sev;
+          document.getElementById('timeSensInput').value = btn.dataset.time;
+          syncPillSelections();
+        });
+      });
+
+      document.querySelectorAll('.crowd-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('crowdInput').value = btn.dataset.crowd;
+          syncPillSelections();
+        });
+      });
+
+      document.getElementById('routeNeededCheckbox').addEventListener('change', updateFormVisibility);
+      document.getElementById('serviceRequestForm').addEventListener('submit', e => {
+        e.preventDefault();
+        executeFormRequest();
+      });
+
+      // Campus Map Controls
+      document.getElementById('toggleGraphWeightsBtn').addEventListener('click', () => {
+        showWeightedMap = !showWeightedMap;
+        document.getElementById('toggleGraphWeightsBtn').textContent = showWeightedMap
+          ? "View: Walking Time (mins)"
+          : "View: Campus Connections";
+        updateSearchLab();
+      });
+      document.getElementById('runMapSearchBtn').addEventListener('click', updateSearchLab);
+      document.getElementById('mapAlgoSelect').addEventListener('change', updateSearchLab);
+
+      // Academic Rules & Records Controls
+      document.getElementById('addFactBtn').addEventListener('click', async () => {
+        const val = document.getElementById('newFactInput').value.trim();
+        if (!val) return;
+        try {
+          let updatedKb = null;
+          if (isPythonBackendConnected) {
+            const apiData = await callPythonApi('/api/kb/add', 'POST', { fact: val });
+            updatedKb = apiData.kb;
+          } else {
+            router.kb.addFact(val);
+            APP_SCHEMA.kb = {
+              rules: router.kb.rules,
+              entailed_facts: Array.from(router.kb.entailedFacts),
+              derivation_log: router.kb.derivationLog,
+            };
+            updatedKb = APP_SCHEMA.kb;
+          }
+          document.getElementById('newFactInput').value = '';
+          await renderKnowledgeBaseTab(updatedKb);
+          await executeFormRequest();
+          showToast(`Added '${val}' and updated campus records.`);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      document.querySelectorAll('.quick-fact-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('newFactInput').value = btn.dataset.quickFact;
+          document.getElementById('addFactBtn').click();
+        });
+      });
+
+      document.getElementById('resetKbBtn').addEventListener('click', async () => {
+        let resetKb = null;
+        if (isPythonBackendConnected) {
+          const apiData = await callPythonApi('/api/kb/reset', 'POST', {});
+          resetKb = apiData.kb;
+        } else {
+          router.kb.reset();
+          APP_SCHEMA.kb = {
+            rules: router.kb.rules,
+            entailed_facts: Array.from(router.kb.entailedFacts),
+            derivation_log: router.kb.derivationLog,
+          };
+          resetKb = APP_SCHEMA.kb;
+        }
+        await renderKnowledgeBaseTab(resetKb);
+        await executeFormRequest();
+        showToast('Campus records reset to initial state.');
+      });
+
+      document.getElementById('queryKbBtn').addEventListener('click', () => renderKnowledgeBaseTab());
+      document.getElementById('solveCspBtn').addEventListener('click', renderCspTab);
+
+      // Hydrate UI from Python Backend (or Standalone Engine)
+      bootstrapApplicationState().then(async () => {
+        hydrateDynamicControls();
+        updateFormVisibility();
+        syncPillSelections();
+        await executeFormRequest();
+        await updateSearchLab();
+        await renderKnowledgeBaseTab();
+        await renderCspTab();
+        initAnnSandbox();
+      });
+    });
+  </script>
+</body>
+</html>

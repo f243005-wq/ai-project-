@@ -1,0 +1,54 @@
+{
+  "initial_facts": [
+    "Teaches(DrKhan, AI)",
+    "Enrolled(Ali, AI)",
+    "Student(Sara)",
+    "Student(Ali)",
+    "Completed(Ali, ProgrammingFundamentals)",
+    "Staff(MrAhmed)"
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "description": "Students who completed ProgrammingFundamentals are eligible for AI.",
+      "antecedents": ["Student(x)", "Completed(x, ProgrammingFundamentals)"],
+      "consequent": "Eligible(x, AI)"
+    },
+    {
+      "id": "R2",
+      "description": "Anyone who teaches AI is an Instructor for AI.",
+      "antecedents": ["Teaches(x, AI)"],
+      "consequent": "Instructor(x, AI)"
+    },
+    {
+      "id": "R3",
+      "description": "Students enrolled in AI are authorized to use Lab1 (AI_Lab).",
+      "antecedents": ["Enrolled(x, AI)"],
+      "consequent": "UsesLab(x, Lab1)"
+    },
+    {
+      "id": "R4",
+      "description": "Instructors for AI are authorized to use Lab1 (AI_Lab).",
+      "antecedents": ["Instructor(x, AI)"],
+      "consequent": "UsesLab(x, Lab1)"
+    },
+    {
+      "id": "R5",
+      "description": "Eligible AI students may book Seminar_Room or AI_Lab sessions.",
+      "antecedents": ["Eligible(x, AI)"],
+      "consequent": "CanSchedule(x, AI_Session)"
+    },
+    {
+      "id": "R6",
+      "description": "AI Instructors may book Exam_Hall, Seminar_Room, or AI_Lab.",
+      "antecedents": ["Instructor(x, AI)"],
+      "consequent": "CanSchedule(x, AI_Session)"
+    },
+    {
+      "id": "R7",
+      "description": "Campus Staff may schedule administrative and facility services.",
+      "antecedents": ["Staff(x)"],
+      "consequent": "CanSchedule(x, Campus_Facility)"
+    }
+  ]
+}

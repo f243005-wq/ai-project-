@@ -1,0 +1,88 @@
+[
+  {
+    "request_id": "REQ-101",
+    "user_id": "Ali",
+    "role": "Student",
+    "request_type": "Navigation_Only",
+    "source": "Bus_Stop",
+    "destination": "AI_Lab",
+    "weighted": true,
+    "use_heuristic": true,
+    "description": "Student navigating from Bus_Stop to AI_Lab using weighted A* search."
+  },
+  {
+    "request_id": "REQ-102",
+    "user_id": "Ali",
+    "role": "Student",
+    "request_type": "Eligibility_Check",
+    "query": "Eligible(Ali, AI)",
+    "description": "Checking whether Ali is eligible for the AI course via FOL rules."
+  },
+  {
+    "request_id": "REQ-103",
+    "user_id": "Sara",
+    "role": "Student",
+    "request_type": "Eligibility_Check",
+    "query": "Eligible(Sara, AI)",
+    "description": "Checking whether Sara is eligible for AI (expected rejection due to missing prerequisite)."
+  },
+  {
+    "request_id": "REQ-104",
+    "user_id": "DrKhan",
+    "role": "Instructor",
+    "request_type": "Booking_or_Scheduling",
+    "query": "UsesLab(DrKhan, Lab1)",
+    "target_group": "G3",
+    "service_category": "AI_Lab",
+    "route_needed": true,
+    "source": "Admin_Block",
+    "weighted": true,
+    "use_heuristic": true,
+    "description": "Instructor DrKhan scheduling AI evaluation slot for G3 and requesting route from Admin_Block."
+  },
+  {
+    "request_id": "REQ-105",
+    "user_id": "Sara",
+    "role": "Student",
+    "request_type": "Urgent_Service_Request",
+    "query": "UsesLab(Sara, Lab1)",
+    "target_group": "G1",
+    "service_category": "AI_Lab",
+    "source": "Hostel",
+    "severity": 0.95,
+    "time_sensitivity": 0.95,
+    "crowd_level": 0.85,
+    "route_needed": true,
+    "weighted": true,
+    "use_heuristic": true,
+    "description": "Urgent request by Sara for AI Lab: ANN predicts Urgent, but Logic/KB must block unauthorized access."
+  },
+  {
+    "request_id": "REQ-106",
+    "user_id": "Ali",
+    "role": "Student",
+    "request_type": "Full_Service_Request",
+    "query": "UsesLab(Ali, Lab1)",
+    "target_group": "G4",
+    "service_category": "AI_Lab",
+    "source": "Main_Gate",
+    "severity": 0.85,
+    "time_sensitivity": 0.90,
+    "crowd_level": 0.75,
+    "route_needed": true,
+    "weighted": true,
+    "use_heuristic": true,
+    "description": "Full service pipeline for Ali: ANN Priority -> Logic/KB -> CSP Slot Allocation -> A* Navigation."
+  },
+  {
+    "request_id": "REQ-107",
+    "user_id": "MrAhmed",
+    "role": "Staff",
+    "request_type": "Navigation_Only",
+    "source": "Main_Gate",
+    "destination": "Seminar_Room",
+    "weighted": false,
+    "use_heuristic": false,
+    "description": "Staff member requesting unweighted shortest-hop route (BFS) to Seminar_Room."
+  }
+]
